@@ -1,1 +1,24 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>起飞吧！机长 · Cocos Engine 3.8.7</title><link rel="icon" href="data:,"><link rel="license" href="LICENSE"><style>body{margin:0;background:#071c2a;color:#ffce65;font:16px system-ui;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}iframe{width:min(100vw,177.77778vh);width:min(100vw,177.77778dvh);aspect-ratio:16/9;border:0}aside{position:absolute;top:16%;text-align:center}@media(orientation:landscape){aside{display:none}}</style><aside>请横屏体验<br>起飞吧！机长</aside><iframe title="起飞吧！机长" src="flight.html"></iframe></html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>起飞吧！机长 · Cocos Engine 3.8.7</title><link rel="icon" href="data:,"><link rel="license" href="LICENSE">
+<style>
+html,body{margin:0;overflow:hidden;background:#071c2a}
+body{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);touch-action:none}
+iframe{position:absolute;left:50%;top:50%;width:1280px;height:720px;border:0;transform-origin:center;visibility:hidden}
+</style>
+<body>
+<iframe title="起飞吧！机长" src="flight.html"></iframe>
+<script>
+const stage=document.querySelector('iframe');
+function fit(){
+  const {width:w,height:h}=document.body.getBoundingClientRect();
+  if(!w||!h)return;
+  const portrait=h>w;
+  const scale=Math.min((portrait?h:w)/1280,(portrait?w:h)/720);
+  stage.style.transform='translate(-50%,-50%) rotate('+(portrait?90:0)+'deg) scale('+scale+')';
+  stage.style.visibility='visible';
+}
+fit();
+if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);
+window.addEventListener('resize',fit);
+window.addEventListener('pageshow',fit);
+</script>
+</body></html>
