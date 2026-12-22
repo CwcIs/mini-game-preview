@@ -2,23 +2,34 @@
 <style>
 html,body{margin:0;overflow:hidden;background:#071c2a}
 body{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);touch-action:none}
-iframe{position:absolute;left:50%;top:50%;width:1280px;height:720px;border:0;transform-origin:center;visibility:hidden}
+iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 </style>
 <body>
-<iframe title="起飞吧！机长" src="flight.html"></iframe>
+<iframe title="起飞吧！机长" src="flight.html?v=fit1222a"></iframe>
 <script>
 const stage=document.querySelector('iframe');
 function fit(){
-  const {width:w,height:h}=document.body.getBoundingClientRect();
-  if(!w||!h)return;
+  const safe=document.body.getBoundingClientRect();
+  const v=window.visualViewport;
+  const left=Math.max(safe.left,v?.offsetLeft||0),top=Math.max(safe.top,v?.offsetTop||0);
+  const w=Math.min(safe.right,v?v.offsetLeft+v.width:safe.right)-left;
+  const h=Math.min(safe.bottom,v?v.offsetTop+v.height:safe.bottom)-top;
+  if(w<=0||h<=0)return;
   const portrait=h>w;
   const scale=Math.min((portrait?h:w)/1280,(portrait?w:h)/720);
-  stage.style.transform='translate(-50%,-50%) rotate('+(portrait?90:0)+'deg) scale('+scale+')';
+  const x=left-safe.left+(w-(portrait?720:1280)*scale)/2;
+  const y=top-safe.top+(h-(portrait?1280:720)*scale)/2;
+  stage.style.transform=portrait
+    ? 'matrix(0,'+scale+','+(-scale)+',0,'+(x+720*scale)+','+y+')'
+    : 'matrix('+scale+',0,0,'+scale+','+x+','+y+')';
   stage.style.visibility='visible';
 }
 fit();
 if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);
 window.addEventListener('resize',fit);
 window.addEventListener('pageshow',fit);
+document.addEventListener('fullscreenchange',fit);
+window.visualViewport?.addEventListener('resize',fit);
+window.visualViewport?.addEventListener('scroll',fit);
 </script>
 </body></html>
