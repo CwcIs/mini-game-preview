@@ -1,0 +1,15 @@
+小游戏基础工程 mini-game-foundation
+Copyright 2026 chenwenchu
+
+本产品包含由 chenwenchu 开发的软件。
+
+本仓库中的规范文档（SPEC.md）依据微信小游戏与抖音小游戏的官方开发文档整理，
+文档内容的著作权归相应平台所有，本仓库仅以引用与工程约定的形式使用，不复制其正文。
+
+2026-12-22 更新了 LICENSE、README.md、package.json 和本声明。
+原 Apache License 2.0 文本完整保留在 LICENSES/Apache-2.0.txt。
+历史贡献包括 Dante 在提交 3dac866 中引入的雷达功能、资源及相关修改。
+本次许可变更不改变既有贡献的原授权和归属。
+
+本试玩版沿用上述历史授权和归属。新增横屏对战、复盘与 Web 启动适配，脚本经编译压缩，图片转为 WebP。基于 Cocos Engine 3.8.7（6a204c1b6ca1cbe8d090d622d8697c3398def153），引擎许可见 LICENSES/Cocos.txt。此版本由开源引擎构建，非 Creator 编辑器导出。
+本版使用 Cocos 原生组件、独立规则与单件素材，音效经 MP3 转码。
