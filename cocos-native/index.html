@@ -5,7 +5,7 @@ body{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right
 iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 </style>
 <body>
-<iframe title="起飞吧！机长" src="flight.html?v=fx1222b"></iframe>
+<iframe title="起飞吧！机长" src="flight.html?v=hd1222c"></iframe>
 <script>
 const stage=document.querySelector('iframe');
 function fit(){
@@ -17,11 +17,16 @@ function fit(){
   if(w<=0||h<=0)return;
   const portrait=h>w;
   const scale=Math.min((portrait?h:w)/1280,(portrait?w:h)/720);
+  // Match the display in whole 16:9 units, cap the GPU buffer at 2560x1440.
+  const units=Math.max(1,Math.min(Math.ceil(80*scale),Math.floor(160/Math.max(1,devicePixelRatio))));
+  const iw=units*16,ih=units*9;
+  const factor=scale*1280/iw;
+  stage.style.width=iw+'px'; stage.style.height=ih+'px';
   const x=left-safe.left+(w-(portrait?720:1280)*scale)/2;
   const y=top-safe.top+(h-(portrait?1280:720)*scale)/2;
   stage.style.transform=portrait
-    ? 'matrix(0,'+scale+','+(-scale)+',0,'+(x+720*scale)+','+y+')'
-    : 'matrix('+scale+',0,0,'+scale+','+x+','+y+')';
+    ? 'matrix(0,'+factor+','+(-factor)+',0,'+(x+720*scale)+','+y+')'
+    : 'matrix('+factor+',0,0,'+factor+','+x+','+y+')';
   stage.style.visibility='visible';
 }
 fit();
