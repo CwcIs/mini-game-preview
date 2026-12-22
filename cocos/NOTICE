@@ -12,3 +12,4 @@ Copyright 2026 chenwenchu
 本次许可变更不改变既有贡献的原授权和归属。
 
 本试玩版沿用上述历史授权和归属。新增横屏对战、复盘与 Web 启动适配，脚本经编译压缩，图片转为 WebP。基于 Cocos Engine 3.8.7（6a204c1b6ca1cbe8d090d622d8697c3398def153），引擎许可见 LICENSES/Cocos.txt。此版本由开源引擎构建，非 Creator 编辑器导出。
+本次恢复原版场景、输入和音效，使用 Cocos 3.8.7 组件更新离屏绘制与动态纹理。音效经 MP3 转码。
