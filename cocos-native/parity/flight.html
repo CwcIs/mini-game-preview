@@ -1,189 +1,103 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>起飞吧！机长 · Cocos Engine 3.8.7</title><style>*{margin:0;overflow:hidden;touch-action:none}body{background:#092738}html,body,#GameDiv,#Cocos3dGameContainer,#GameCanvas{width:100%;height:100%;padding:0;border:0}#GameCanvas{display:block;width:100%!important;height:100%!important}</style><div id="GameDiv"><div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div></div>
-<style>
-#boot{position:fixed;inset:0;background:#35c9de url(bay.webp) center/cover;color:white;user-select:none;font:900 2.3vw system-ui,sans-serif;text-align:center;transition:opacity .32s}
-#pilot,.storm{position:absolute;top:0;left:0;width:14vw;height:14vw;background:url(pilots.webp) left/200% 100%;will-change:transform}
-.storm{width:15vw;height:15vw;background-position:right;transition:opacity .25s}
-#pilot.hit{animation:zap .16s 3}
-@keyframes zap{50%{filter:brightness(2);opacity:.45}}
-#hint,#meter{position:absolute;left:50%;transform:translateX(-50%);transition:opacity .25s;paint-order:stroke fill;-webkit-text-stroke:.55vw #0e3052;text-shadow:0 .28vw .15vw #102b49}
-#hint{top:74%;padding:0 1vw;white-space:nowrap}
-#hint svg{vertical-align:middle;width:3vw;height:3vw;margin-right:.6vw}
-#meter{top:83%;width:54%;height:3.8vw;padding:.42vw;border:.27vw solid #522514;border-radius:5vw;background:linear-gradient(#fffcc1,#ffc349 43%,#ba591b 80%,#ffdb61);box-shadow:0 .35vw #331d25,0 .7vw 1vw #13315577}
-#track,#fill{height:100%;border-radius:5vw}
-#track{background:linear-gradient(#031e36,#086078);box-shadow:inset 0 .24vw .28vw #001327;border:.2vw solid #552d12;box-sizing:border-box}
-#fill{width:0;background:linear-gradient(#fff9a4,#ffd532 39%,#ffae0c 54%,#ff8410 87%,#ffcc30);box-shadow:inset 0 .24vw .1vw #fffdb5,0 0 .8vw #ffbc11}
-#percent{position:absolute;right:4%;top:50%;transform:translateY(-50%);font-style:italic;padding:.55vw}
-#hud{position:absolute;left:2.1%;top:2.6%;text-align:left;pointer-events:none;font-size:1.65vw;line-height:1.25;paint-order:stroke fill;-webkit-text-stroke:.47vw #0b223f;text-shadow:0 .22vw .12vw #0b223f;font-variant-numeric:tabular-nums}
-#hearts{display:flex;gap:.45vw;padding:.25vw}
-#hearts svg{width:3.1vw;height:2.85vw;filter:drop-shadow(0 .18vw .05vw #091c38)}
-#hearts .empty{filter:grayscale(1) brightness(.48)}
-#points{font-size:2.1vw;padding:.3vw .4vw}
-#score{color:#ffdc52;font-size:2.65vw}
-#record{padding:.1vw .4vw}
-#pause,#resume{position:absolute;background:linear-gradient(#254f77,#0d2142);border:.23vw solid #ffe297;box-shadow:0 .26vw #522812,0 0 0 .17vw #16243e;color:white;cursor:pointer;font:inherit}
-#pause{top:4%;right:2.4%;width:5.4vw;height:5.4vw;border-radius:50%;padding:0}
-#pause:before{content:"";display:block;margin:auto;width:.7vw;height:2.25vw;border-inline:.72vw solid white}
-#pause[aria-pressed=true]:before{width:0;height:0;border:1.23vw solid transparent;border-left:1.9vw solid white;border-right:none;transform:translateX(.2vw)}
-#resume{left:50%;top:47%;transform:translate(-50%,-50%);padding:1vw 3vw;border-radius:3vw}
-#boot.stopped .hazard{opacity:.52}
-#boot.stopped #hint,.launch #resume,.launch #pause,.launch #hud{visibility:hidden}
-#boot.stopped *{animation-play-state:paused}
-#pilot{width:11vw;height:11vw}
-.hazard{pointer-events:none;position:absolute;left:0;top:0;transition:opacity .2s;will-change:transform}
-.storm{width:13vw;height:13vw}
-.arc{overflow:visible;width:12vw;height:.7vw;background:#fffde3;border-radius:1vw;box-shadow:0 0 .35vw .25vw #fff02c,0 0 .4vw .5vw #ff8a00,0 0 1.1vw .75vw #ffc40099}
-.arc:before,.arc:after,.mine:before{content:"";position:absolute;top:50%;transform:translate(-50%,-50%);width:3vw;height:3vw;border-radius:50%;background:radial-gradient(circle at 36% 30%,white 4%,#fff393 12%,#ff9300 34%,#8c340d 40%,#2c3452 42%,#bbc7dc 60%,#374568 64%);border:.23vw solid #24243d;box-shadow:0 0 .3vw .22vw #ffed37,0 0 .6vw .36vw #f90}
-.arc:before{left:0}.arc:after{left:100%}
-.mine{width:8.5vw;height:8.5vw;overflow:visible;background:repeating-conic-gradient(from -10deg,#18203d 0 4deg,#8198be 4deg 14deg,#172042 14deg 20deg,transparent 20deg 45deg);border-radius:50%}
-.mine:before{left:50%;width:6vw;height:6vw;box-shadow:inset -.3vw -.35vw .45vw #080719; background:radial-gradient(circle at 37% 27%,#b5d2ed,#49547b 32%,#1b203c 65%,#627eac)}
-.mine:after{content:"";position:absolute;inset:33%;border-radius:50%;background:radial-gradient(#fffad6 12%,#ff472a 40%,#ba1637 65%);box-shadow:0 0 0 .26vw #140f29,0 0 .8vw .4vw #ff4928}
-#enter{position:absolute;top:83%;left:50%;transform:translateX(-50%);width:25vw;height:6.2vw;border:.27vw solid #602514;border-radius:4vw;box-shadow:inset 0 0 0 .36vw #ffdc73,inset 0 .65vw #fff7af,0 .4vw #85301a,0 .7vw .6vw #09273888;background:linear-gradient(#ffcc4c,#ff8723 49%,#f8561a 51%,#dd3913);color:#fffbe8;cursor:pointer;font:inherit;font-size:3vw;letter-spacing:.18vw;paint-order:stroke fill;-webkit-text-stroke:.52vw #872913;text-shadow:0 .28vw #802615}
-#enter:active{transform:translate(-50%,.3vw)}
-.launch #enter{visibility:hidden}
-#retry{position:absolute;top:71%;left:50%;transform:translateX(-50%);color:#142f4b;font:inherit;background:#ffdc72;border:.25vw solid #502611;border-radius:2vw;padding:.3vw 2vw}
-#mist{position:absolute;inset:-10%;background:radial-gradient(ellipse at 34% 30%,white 15%,transparent 48%),radial-gradient(ellipse at 20% 73%,white 19%,transparent 50%),linear-gradient(90deg,transparent,#fff 36%,#ebfaff);transform:translateX(110%)}
-.launch #hint,.launch .hazard,.launch #meter,#boot.done{opacity:0}
-.launch #mist{transition:transform .48s .37s ease-in-out;transform:translateX(-22%)}
-@media(prefers-reduced-motion:reduce){#boot,#boot *{animation:none!important;transition:none!important}}
-</style>
-<div id="boot">
- <div id="pilot"></div>
- <div id="hint"><svg viewBox="0 0 40 40" fill="white" stroke="#103450" stroke-width="3" stroke-linecap="round"><path d="M13 6V2M5 10L2 7M21 10L25 6M15 37L4 24Q2 18 8 19L13 23V12Q16 7 19 12V19Q23 16 26 20Q30 19 31 23Q37 22 35 29L32 37Z"/></svg>点击上升，松开下降</div>
- <div id="meter" role="progressbar" aria-label="游戏加载"><div id="track"><div id="fill"></div></div><span id="percent">0%</span></div>
- <button id="retry" hidden>加载超时，点击重试</button>
- <div id="hud"><div id="hearts" role="img"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M18 30C15 27 2 19 2 11A9 9 0 0 1 18 5A9 9 0 0 1 34 11Q34 19 18 30Z" fill="#fa3448" stroke="#28182d" stroke-width="3"/><path d="M6 11Q7 5 12 6" stroke="white" stroke-linecap="round" stroke-width="3"/></svg><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M18 30C15 27 2 19 2 11A9 9 0 0 1 18 5A9 9 0 0 1 34 11Q34 19 18 30Z" fill="#fa3448" stroke="#28182d" stroke-width="3"/><path d="M6 11Q7 5 12 6" stroke="white" stroke-linecap="round" stroke-width="3"/></svg><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M18 30C15 27 2 19 2 11A9 9 0 0 1 18 5A9 9 0 0 1 34 11Q34 19 18 30Z" fill="#fa3448" stroke="#28182d" stroke-width="3"/><path d="M6 11Q7 5 12 6" stroke="white" stroke-linecap="round" stroke-width="3"/></svg></div><div id="points">分数 <span id="score">0</span></div>
- <div id="record">最佳成绩 <span id="best">0</span></div></div>
- <button id="pause" aria-label="暂停飞行" aria-pressed="false"></button>
- <button id="resume" hidden></button>
- <button id="enter" hidden>进入游戏</button>
- <div id="mist"></div>
-</div>
-<script>
-(()=>{
- const el=id=>document.getElementById(id);
- const boot=el('boot'),pilot=el('pilot'),retry=el('retry'),enter=el('enter');
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const assets=['room','atlas','cabin','duel','cards','title','radar','fleet','chest'];
- const start=performance.now(),events=new AbortController(),opts={signal:events.signal};
- let last=start,y=47,v=0,held=false,progress=0,launch=0,flash=0;
- const pause=el('pause'),resume=el('resume'),hearts=el('hearts');
- let score=0,best=0,hp=3,paused=false,started=false,clock=0,bag=[];
- try{best=Number(localStorage.getItem('bayBest'))||0}catch{}
- el('best').textContent=best;
- function health(){
-   hearts.setAttribute('aria-label','血量 '+hp+'/3');
-   [...hearts.children].forEach((heart,i)=>heart.classList.toggle('empty',i>=hp));
- }
- function point(){
-   el('score').textContent=++score;
-   if(score>best){
-     el('best').textContent=best=score;
-     try{localStorage.setItem('bayBest',best)}catch{}
-   }
- }
- function reset(c,x){
-   if(!bag.length)bag=['storm','arc','mine'];
-   c.type=bag.splice(Math.floor(Math.random()*bag.length),1)[0];
-   c.node.className='hazard '+c.type;
-   c.x=x;c.hit=false;c.passed=false;
-   c.base=32+Math.random()*26;
-   c.phase=Math.random()*Math.PI*2;
-   c.angle=(Math.random()<.5?-1:1)*(22+Math.random()*26);
- }
- const clouds=Array.from({length:5},()=>{
-   const node=document.createElement('div');boot.prepend(node);return {node};
- });
- function restart(){
-   hp=3;score=0;clock=0;v=0;y=46;flash=0;started=false;held=false;bag=[];
-   el('score').textContent=0;health();
-   clouds.forEach((c,i)=>reset(c,38+i*25+Math.random()*3));
-   clouds[0].base=56;clouds[1].base=36;clouds[2].base=52;
- }
- function stop(value){
-   paused=value;release();boot.classList.toggle('stopped',value);
-   pause.hidden=!hp;pause.setAttribute('aria-pressed',String(value));
-   pause.setAttribute('aria-label',value?'继续飞行':'暂停飞行');
-   resume.hidden=!value;resume.textContent=hp?'继续飞行':'再飞一次';
- }
- pause.onclick=()=>{stop(!paused);pause.blur()};
- resume.onclick=()=>{if(!hp)restart();stop(false)};
- restart();
- // Test the plane against the nearest point on the beam in viewport-width units.
- function touches(c){
-   let dx=14-c.x,dy=(y-c.y)*9/16;
-   if(c.type==='arc'){
-     const a=c.angle*Math.PI/180,u=Math.cos(a),w=Math.sin(a);
-     const along=Math.max(-6,Math.min(6,dx*u+dy*w));
-     dx-=along*u;dy-=along*w;
-     return (dx/4.9)**2+(dy/3.7)**2<1;
-   }
-   return c.type==='storm'?(dx/7.9)**2+(dy/5.8)**2<1:Math.hypot(dx,dy)<6.4;
- }
- function lift(){if(!launch&&!paused){started=true;held=true;v=-37}}
- function release(){held=false}
- boot.onpointerdown=e=>{
-   if(e.target.closest("button")||!e.isPrimary)return;
-   boot.setPointerCapture(e.pointerId);lift();
- };
- boot.onpointerup=boot.onpointercancel=boot.onlostpointercapture=release;
- window.addEventListener('blur',release,opts);
- window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest?.("button")){e.preventDefault();lift()}},opts);
- window.addEventListener('keyup',e=>{if(e.code==='Space')release()},opts);
- retry.onclick=()=>location.reload();
- enter.onclick=()=>{
-   if(enter.hidden||launch)return;
-   boot.classList.remove("stopped");launch=performance.now();boot.classList.add('launch');events.abort();
- };
- function poll(now,dt){
-   const captain=window.cc?.director?.getScene()?.getChildByName('Captain')?.getComponent('Captain');
-   const count=assets.filter(a=>captain?.port?.art?.has(a)).length;
-   const ready=count===assets.length&&captain.lobbyTick;
-   const target=ready?100:captain?.port?30+65*count/assets.length:document.body.dataset.engine?25:6;
-   progress=Math.max(progress,Math.min(target,progress+dt*(reduced?1000:64)));
-   el('fill').style.width=progress+'%';
-   el('percent').textContent=Math.floor(progress)+'%';
-   el('meter').setAttribute('aria-valuenow',Math.floor(progress));
-   if(ready&&progress===100){
-     retry.hidden=true;el('hint').hidden=false;el('meter').hidden=true;enter.hidden=false;
-   }else if(now-start>45000){
-     el('hint').hidden=true;retry.hidden=false;
-   }
- }
- function frame(now){
-   const dt=Math.min(.065,(now-last)/1000);last=now;
-   if(enter.hidden)poll(now,dt);
-   const t=launch?(now-launch)/850:0;
-   if(paused&&!launch){requestAnimationFrame(frame);return}
-   if(!launch&&started){
-     clock+=dt;
-     v=Math.max(-46,Math.min(38,v+(held?-100:120)*dt));
-     y=Math.max(26,Math.min(67,y+v*dt));
-     if(y===26||y===67)v=0;
-   }
-   for(const c of clouds){
-     if(started)c.x-=dt*(reduced?9:19);
-     if(c.x<-10)reset(c,Math.max(...clouds.map(o=>o.x))+24+Math.random()*6);
-     c.y=c.base+(c.type==='mine'&&!reduced?7*Math.sin(clock*2+c.phase):0);
-     const angle=c.type==='arc'?c.angle:c.type==='mine'&&!reduced?clock*46:0;
-     c.node.style.transform='translate('+c.x+'vw,'+c.y+'vh) translate(-50%,-50%) rotate('+angle+'deg)';
-     if(!started||launch||paused)continue;
-     if(!c.hit&&touches(c)){
-       c.hit=true;flash=now+480;hp--;health();
-       if(!hp)stop(true);
-     }
-     if(!c.passed&&c.x<2){
-       c.passed=true;
-       if(!c.hit)point();
-     }
-   }
-   pilot.classList.toggle('hit',now<flash&&!launch);
-   pilot.style.transform='translate('+(14+115*t*t)+'vw,'+(y-23*t*t)+'vh) translate(-50%,-50%) rotate('+(launch?-10:v*.35)+'deg)';
-   if(launch&&(reduced||t>=1)){
-     boot.classList.add('done');setTimeout(()=>boot.remove(),reduced?0:330);return;
-   }
-   requestAnimationFrame(frame);
- }
- requestAnimationFrame(frame);
-})();
-</script>
-<script type=module src="./play.js?v=3582f64c"></script></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="./departure.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="./flight-serif.woff" as="font" type="font/woff" crossorigin />
+    <title>起飞吧！机长 · Cocos Engine 3.8.7</title>
+    <style>
+      @font-face {
+        font-family: FlightSerif;
+        src: url(./flight-serif.woff) format('woff');
+        font-weight: 700;
+        font-display: swap;
+      }
+      * {
+        margin: 0;
+        overflow: hidden;
+        touch-action: none;
+      }
+      body {
+        background: #071b26;
+      }
+      html,
+      body,
+      #GameDiv,
+      #Cocos3dGameContainer,
+      #GameCanvas {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+      }
+      #GameCanvas {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      #front {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        isolation: isolate;
+        color: #ffeccd;
+        background: #081c27;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #scene {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+      }
+      #front button {
+        position: absolute;
+        border: none;
+        cursor: pointer;
+        background: transparent;
+        color: transparent;
+        padding: 0;
+      }
+      #front button:focus-visible {
+        outline: 0.18vw solid #ffdc99;
+        outline-offset: -0.4vw;
+      }
+      #retry,
+      .status {
+        position: absolute;
+        top: 79%;
+        left: 66%;
+        width: 29%;
+        height: 10%;
+        font: bold 1.85vw system-ui;
+        text-align: center;
+        line-height: 5.6vw;
+        color: #ffeecd;
+      }
+      #front #retry {
+        background: #301b15;
+        color: #fff2d4;
+        border: 0.15vw solid #c7904d;
+        border-radius: 0.5vw;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="GameDiv">
+      <div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div>
+    </div>
+    <main id="front" aria-label="起飞吧！机长">
+      <canvas id="scene" width="1280" height="720" aria-hidden="true"></canvas>
+      <div id="progress" role="progressbar" aria-label="正在加载" aria-valuemin="0" aria-valuemax="100">
+        <div class="status">准备起飞…</div>
+      </div>
+      <button id="retry" onclick="location.reload()" hidden>加载未完成，点击重试</button>
+    </main>
+    <script src="./hangar.js?v=dusk-1"></script>
+    <script type="module" src="./play.js?v=3582f64c"></script>
+  </body>
+</html>
