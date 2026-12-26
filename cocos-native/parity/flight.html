@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
     <link rel="icon" href="data:," />
     <link rel="preload" href="./departure.webp" as="image" fetchpriority="high" />
+    <link rel="preload" href="./sky-duel.webp" as="image" />
     <link rel="preload" href="./flight-serif.woff" as="font" type="font/woff" crossorigin />
-    <title>起飞吧！机长 · Cocos Engine 3.8.7</title>
+    <title>Sky Duel · Cocos Engine 3.8.7</title>
     <style>
       @font-face {
         font-family: FlightSerif;
@@ -90,14 +91,14 @@
     <div id="GameDiv">
       <div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div>
     </div>
-    <main id="front" aria-label="起飞吧！机长">
+    <main id="front" aria-label="Sky Duel">
       <canvas id="scene" width="1280" height="720" aria-hidden="true"></canvas>
       <div id="progress" role="progressbar" aria-label="正在加载" aria-valuemin="0" aria-valuemax="100">
         <div class="status">准备起飞…</div>
       </div>
       <button id="retry" onclick="location.reload()" hidden>加载未完成，点击重试</button>
     </main>
-    <script src="./hangar.js?v=dusk-1"></script>
+    <script src="./hangar.js?v=sky-duel-1"></script>
     <script type="module" src="./play.js?v=3582f64c"></script>
   </body>
 </html>

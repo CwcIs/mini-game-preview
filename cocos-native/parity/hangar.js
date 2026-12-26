@@ -6,13 +6,16 @@
     canvas = byId('scene'),
     retry = byId('retry'),
     meter = byId('progress');
-  const ctx = canvas.getContext('2d', { alpha: false }),
-    pi = Math.PI,
+  let ctx = canvas.getContext('2d', { alpha: false });
+  const pi = Math.PI,
     { sin, cos, pow, min, max } = Math;
   const assets = ['room', 'atlas', 'cabin', 'duel', 'cards', 'title', 'radar', 'fleet', 'chest'];
   const reduced = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   const start = performance.now();
   let title,
+    rivals,
+    supply,
+    instruments,
     air,
     room,
     captain,
@@ -49,7 +52,10 @@
     meter.firstElementChild.hidden = true;
   });
   load('table.webp', (image) => (room = image));
-  load('film-title.webp', (image) => (title = image));
+  load('instruments.webp', (image) => (instruments = image));
+  load('flight-case.webp', (image) => (supply = image));
+  load('rivals.webp', (image) => (rivals = image));
+  load('sky-duel.webp', (image) => (title = image));
   document.fonts.load('700 28px FlightSerif').then(
     () => (dirty = true),
     () => {},
@@ -179,11 +185,12 @@
   }
   function emblem(x, y, scale, alpha) {
     if (!title) return;
-    move(x, y, scale, alpha, -0.041);
+    move(x, y, scale, alpha);
     ctx.shadowColor = '#050f19af';
     ctx.shadowBlur = 7;
     ctx.shadowOffsetY = 3;
-    ctx.drawImage(title, -273, -57, 546, 113);
+    const h = (550 * title.height) / title.width;
+    ctx.drawImage(title, -275, -h * 0.52, 550, h);
     end();
   }
   function panel(w, h, r, fill, edge, l = 1) {
@@ -204,11 +211,6 @@
       edge,
       l,
     );
-  }
-  function chevron(x, y, a = 1) {
-    move(x, y, a);
-    path('M-6 -9L3 0 -6 9', null, gold, 2);
-    end();
   }
   // One set of bounds drives keyboard focus, pointer hits and the artwork.
   function button(id, label, x, y, w, h, run) {
@@ -245,61 +247,39 @@
     const node = controls.get(id);
     return node?.matches(':active') ? -1 : node?.matches(':hover,:focus-visible') ? 1 : 0;
   }
-  function rim(w, h, cut, fill, stroke, weight = 1) {
-    const a = w / 2,
-      b = h / 2;
-    polygon(
-      [
-        [-a + cut, -b],
-        [a - cut, -b],
-        [a, 0],
-        [a - cut, b],
-        [-a + cut, b],
-        [-a, b - cut],
-        [-a, -b + cut],
-      ],
-      fill,
-      stroke,
-      weight,
-    );
-  }
-  function primary(str, x, y, a, s = 1) {
-    const id = str === '进入游戏' ? 'enter' : 'start';
-    const focus = state(id);
-    move(x, y + (focus < 0 ? 3 : 0), s * (focus < 0 ? 0.976 : 1), a);
-    ctx.shadowColor = '#020709d9';
-    ctx.shadowBlur = 13;
-    ctx.shadowOffsetY = 5;
-    rim(358, 84, 17, '#32180f', '#291209', 3);
+  function enter(x, y, a, s) {
+    const h = state('enter');
+    move(x, y + (h < 0 ? 3 : 0), s * (h < 0 ? 0.96 : h ? 1.04 : 1), a);
+    ctx.shadowColor = '#06101a';
+    ctx.shadowOffsetY = 3;
+    ctx.shadowBlur = 9;
+    txt('进入游戏', 0, -3, 38, h ? '#fffbea' : cream, 7);
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
-    rim(
-      358,
-      82,
-      17,
-      ramp(-42, 41, '#f7d593', '#9d6237', '#533120', '#ce8b42', '#754321'),
-      '#ffc785',
-      0.8,
-    );
-    rim(
-      352,
-      76,
-      16,
-      ramp(-38, 38, focus > 0 ? '#df5830' : '#c64725', '#aa2c17', '#781c11'),
-      '#5a190d',
-      1.4,
-    );
-    rim(343, 67, 14, null, '#ffda8d91', 0.9);
-    // The aircraft badge and the text share the same baseline.
-    move(-120, 0, 1.42, 1, pi * 0.24);
-    airMark(cream);
-    end();
-    line(-86, -19, -86, 19, '#ffc47c87');
-    ctx.shadowOffsetY = 2;
-    txt(str, 10, -1, 32, '#fff1d3', 3);
-    ctx.shadowOffsetY = 0;
-    chevron(126, 0, 0.92);
-    chevron(135, 0, 0.92);
+    for (const sign of [-1, 1]) {
+      move();
+      ctx.scale(sign, 1);
+      for (let i = 0; i < 3; i++) {
+        const pos = i * 7 - 12;
+        polygon(
+          [
+            [101, pos],
+            [179 - 14 * i, pos - 3],
+            [165 - 14 * i, pos + 1],
+            [101, pos + 3],
+          ],
+          i ? gold : cream,
+        );
+      }
+      end();
+    }
+    const trail = ctx.createLinearGradient(-152, 0, 152, 0);
+    trail.addColorStop(0, '#edb56100');
+    trail.addColorStop(0.5, '#ffe7ab');
+    trail.addColorStop(1, '#edb56100');
+    line(-152, 32, 152, 32, trail, 1.4);
+    const p = reduced ? 0.5 : (now / 3.2) % 1;
+    light(250 * p - 125, 32, 22, '#ffd181', sin(pi * p) * 0.65);
     end();
   }
   function glide(x, y, a) {
@@ -364,23 +344,33 @@
       line(0, 0, 16, -15, colour, 2.5);
       dot(-10, 6, 2.7, colour);
     }
-    if (kind === 4) {
-      path(
-        'M-21 -16 Q-10 -19 0 -13 Q10 -19 21 -16 L21 16 Q9 13 0 19 Q-9 13 -21 16Z M0 -13 L0 19 M-15 -8L-6 -6 M6 -6L15 -8 M6 1L15 -1 M-15 -1L-6 1',
-        null,
-        colour,
-        2.3,
-      );
-    }
-    if (kind === 5) {
-      path(
-        'M-19 -13 L-6 -19 6 -13 19 -19 19 13 6 19 -6 13 -19 19 Z M-6 -19 L-6 13 M6 -13L6 19',
-        null,
-        colour,
-        2.2,
-      );
-    }
     end();
+  }
+  function dial(i) {
+    for (let m = 0; m < 48; m++) {
+      ctx.rotate(pi / 24);
+      line(0, 31, 0, m % 6 ? 34 : 37, '#efca84aa', 1.1);
+    }
+    dot(0, 0, 29, null, gold);
+    glyph(i, 43, cream);
+  }
+  const cardColors = ['#13594f', '#942f1f', '#154360', '#896023'];
+  const names = ['守卫', '十字', '侦察', '雷达'];
+  function face(i, label = true) {
+    const col = cardColors[i];
+    ctx.shadowColor = '#02080bc0';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 6;
+    panel(112, 148, 8, '#1e110a', gold, 2.3);
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    panel(105, 141, 7, ramp(-70, 62, col, '#0c2024'), gold, 1);
+    panel(98, 134, 8, null, '#efcd8d77', 0.8);
+    move(0, -15);
+    dial(i);
+    end();
+    line(-35, 25, 35, 25, '#cfb989');
+    if (label) txt(names[i], 0, 43, 21, cream, 3);
   }
   function card(i) {
     let u = (t - dealAt - i * 0.115) / 0.64;
@@ -394,25 +384,7 @@
       smooth(u * 3),
       a + (0.1 - 0.35 * i) * (1 - k),
     );
-    const col = ['#13594f', '#942f1f', '#154360', '#896023'][i];
-    ctx.shadowColor = '#02080bc0';
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 6;
-    panel(112, 148, 8, '#1e110a', gold, 2.3);
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-    panel(105, 141, 7, ramp(-70, 62, col, '#0c2024'), gold, 1);
-    panel(98, 134, 8, null, '#efcd8d77', 0.8);
-    move(0, -15);
-    for (let m = 0; m < 48; m++) {
-      ctx.rotate(pi / 24);
-      line(0, 31, 0, m % 6 ? 34 : 37, '#efca84aa', 1.1);
-    }
-    dot(0, 0, 29, null, gold);
-    glyph(i, 43, cream);
-    end();
-    line(-35, 25, 35, 25, '#cfb989');
-    txt(['守卫', '十字', '侦察', '雷达'][i], 0, 43, 21, cream, 3);
+    face(i);
     let gl = (t - dealAt - 1.24 - i * 0.14) * 3;
     if (gl > 0 && gl < 1) {
       panel(106, 141, 6);
@@ -428,54 +400,46 @@
     end();
   }
 
+  // Sprites share one sheet. Each item's layout drives drawing and the touch area.
   const items = [
-    ['start', '开始对战', 'Launch button'],
-    ['learn', '新手训练', 'learn'],
-    ['layout', '手动布阵', 'layout'],
-    ['guide', '玩法说明', 'guide'],
+    ['start', '开始对战', 'Launch button', 1043, 152, 430, 176, [0, 0, 1536, 548], 426],
+    ['learn', '新手训练', 'learn', 901, 349, 139, 176, [68, 552, 313, 469], 68],
+    ['layout', '手动布阵', 'layout', 1043, 349, 139, 176, [416, 570, 628, 401], 129],
+    ['guide', '玩法说明', 'guide', 1185, 349, 139, 176, [1062, 563, 412, 458], 88],
   ];
   const levels = ['入门', '普通', '困难', '王牌'];
-  function secondary(i) {
-    const h = state(items[i][0]);
-    move(0, h < 0 ? 2 : 0, h < 0 ? 0.978 : 1);
-    const border = ramp(-33, 33, '#f0ca85', '#aa814e', '#715333');
-    panel(
-      330,
-      68,
-      10,
-      ramp(-34, 34, h > 0 ? '#2a6870' : '#18444a', '#102e35', '#0b242b'),
-      h > 0 ? cream : border,
-      1.5,
-    );
-    // A slanted edge ties each instrument icon to its label.
-    polygon(
-      [
-        [-164, -23],
-        [-155, -33],
-        [-88, -33],
-        [-105, 33],
-        [-155, 33],
-        [-164, 23],
-      ],
-      '#050e187a',
-    );
-    line(-88, -32, -105, 32, '#e9c17a80');
-    move(-129, 0);
-    glyph([0, 0, 5, 4][i], 34, gold);
-    end();
-    txt(items[i][1], 10, -1, 27, cream, 2);
-    chevron(130 + (h > 0 ? 4 : 0), 0, 0.94);
-    end();
-  }
   function menu() {
-    for (let i = 0; i < 4; i++) {
-      let q = ease((t - 6.12 - i * 0.092) / 0.55);
-      if (q <= 0) continue;
-      move(1045 + 95 * (1 - q), 151 + 91 * i, 1, q);
-      if (!i) primary(items[0][1], 0, 0, 1);
-      else secondary(i);
+    items.forEach(([id, label, , x, y, , , rect, width], i) => {
+      const q = ease((t - 6.08 - i * 0.095) / 0.52);
+      if (!q) return;
+      const h = state(id),
+        [sx, sy, sw, sh] = rect;
+      move(x, y + 34 * (1 - q) + (h < 0 ? 3 : h ? -4 : 0), h < 0 ? 0.95 : h ? 1.042 : 1, q);
+      const dy = i ? -22 : 0;
+      if (h > 0) light(0, dy, i ? 84 : 140, '#ffab46', 0.22);
+      ctx.shadowColor = '#000c';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 6;
+      const height = (width * sh) / sw;
+      ctx.drawImage(
+        instruments,
+        sx * 0.75,
+        sy * 0.75,
+        sw * 0.75,
+        sh * 0.75,
+        -width / 2,
+        dy - height / 2,
+        width,
+        height,
+      );
+      if (i) txt(label, 0, 56, 24, h ? gold : cream, 1.4);
+      else {
+        ctx.shadowColor = 'transparent';
+        const a = reduced ? 0 : pow(max(0, cos(now * 1.82)), 9);
+        if (a) light(-6, -29, 34, '#ffbb61', a * 0.42);
+      }
       end();
-    }
+    });
     let q = ease((t - 6.58) / 0.5);
     if (!q) return;
     move(1045, 548 + (1 - q) * 40, 1, q);
@@ -535,7 +499,7 @@
     }
     end();
     let a = time(5.65, 0.68);
-    emblem(417, 60, 0.81, a);
+    emblem(413, 60, 0.62, a);
     for (let i = 0; i < 4; i++) card(i);
     menu();
   }
@@ -550,11 +514,10 @@
     ctx.fillStyle = ramp(510, 720, '#03101a00', '#03101aab');
     ctx.fillRect(0, 510, 1280, 210);
     const a = 1 - time(4.32, 0.31);
-    emblem(314, 105 + 8 * (1 - time(0, 0.48)), 0.98, a * time(0, 0.45));
+    emblem(305, 104 + 8 * (1 - time(0, 0.48)), 0.98, a * time(0, 0.45));
     if (retry.hidden) glide(1034, 604, time(0, 0.3) * (1 - time(2.83, 0.26)));
     let e = ease((t - 3.01) / 0.48);
-    if (e)
-      primary('进入游戏', 1034, 608 + 24 * (1 - e), e * a, 0.94 - 0.045 * sin(pi * time(4.19, 0.24)));
+    if (e) enter(1034, 608 + 24 * (1 - e), e * a, 0.94 - 0.045 * sin(pi * time(4.19, 0.24)));
     if (t > 4.4) {
       let u = time(4.4, 0.62);
       light(1107 - 610 * u, 259, 135 + u * 1850, '#ffdab0', u * 1.21);
@@ -592,9 +555,7 @@
     setMode('transition');
     captain.port.cue();
   });
-  items.forEach(([id, label, name], i) =>
-    button(id, label, 1045, 151 + 91 * i, i === 0 ? 364 : 342, i === 0 ? 90 : 84, () => invoke(name)),
-  );
+  items.forEach(([id, label, name, x, y, w, h]) => button(id, label, x, y, w, h, () => invoke(name)));
   levels.forEach((label, i) =>
     button('level' + i, label, 965 + 71 * i, 548, 71, 66, () => invoke('Difficulty ' + i)),
   );
@@ -607,6 +568,132 @@
       captain.port.cue();
     }
   });
+  // Register the lobby artwork with the live Cocos scene once. All movement, taps,
+  // card selection, damage and reward timing stay in the Captain component.
+  function fitOut(game) {
+    const { SpriteFrame, Rect, Label } = window.cc;
+    const art = game.port.art,
+      ui = game.ui;
+    function install(key, value) {
+      // Keep the original atlas frames under the same port's lifecycle management.
+      if (art.has(key)) art.set('stock-' + key, art.get(key));
+      art.set(key, value);
+    }
+    function sheet(key, image, regions) {
+      const src = SpriteFrame.createWithImage(image);
+      install(key, src);
+      for (const [name, rect] of Object.entries(regions)) {
+        const tile = new SpriteFrame();
+        tile.texture = src.texture;
+        tile.rect = new Rect(...rect);
+        install(name, tile);
+      }
+    }
+    sheet('rivals', rivals, { hare: [0, 0, 520, rivals.height], pilot: [520, 0, 520, rivals.height] });
+    sheet('flight-case', supply, {
+      crate: [28, 18, 712, 445],
+      lid: [28, 482, 712, 258],
+      base: [28, 827, 712, 316],
+    });
+    install('logo', SpriteFrame.createWithImage(title));
+    const ids = ['shield', 'cross', 'scan', 'radar'];
+    function tile(key, w, h, draw) {
+      const off = document.createElement('canvas');
+      off.width = 3 * w;
+      off.height = 3 * h;
+      const screen = ctx;
+      try {
+        ctx = off.getContext('2d');
+        ctx.setTransform(3, 0, 0, 3, 1.5 * w, 1.5 * h);
+        draw();
+        install(key, SpriteFrame.createWithImage(off));
+      } finally {
+        ctx = screen;
+      }
+    }
+    ids.forEach((id, i) => {
+      tile('fan' + i, 116, 152, () => face(i));
+      tile('hand-' + id, 116, 152, () => face(i, false));
+      tile(id, 116, 90, () => {
+        panel(112, 86, 9, ramp(-43, 43, cardColors[i], '#0c2024'), gold, 2);
+        panel(103, 77, 8, null, '#efcd8d77');
+        dial(i);
+      });
+    });
+    const picture = ui.pic.bind(ui),
+      box = ui.box.bind(ui),
+      label = ui.text.bind(ui);
+    // Only the player's hand uses full card faces. Small status, drag and hint
+    // sprites retain their own dimensions and the same four emblems.
+    ui.pic = (id, x, y, w, h, angle) => {
+      if (ids.includes(id) && w === 96 && h === 85)
+        return picture('hand-' + id, x, y + 17, 106, 134, angle);
+      if ((id === 'hare' || id === 'pilot') && h === 255) w = 254;
+      return picture(id, x, y, w, h, angle);
+    };
+    ui.text = (x, y, str, size, col) => {
+      // Leave clearance for the raised hand below the board.
+      if (x === 640 && y === 517 && size === 19) y = 513;
+      if (size === 19 && names.includes(str) && col === '#082E38') col = cream;
+      const node = label(x, y, str, size, col === '#FFC657' ? gold : col);
+      node.getComponent(Label).fontFamily = 'FlightSerif, "Noto Serif CJK SC", serif';
+      return node;
+    };
+    ui.box = (x, y, w, h, col, r) => {
+      if (col === '#FFFFFF55' && h === 3) return;
+      if (col === '#713613' && w === 94 && h === 31) return;
+      if (col === '#FFBC4166' && w === 112) return box(x, y - 3, 112, 139, '#edb66165', 11);
+      if (col === '#FFE586' && w === 110) return box(x, y, 109, 135, '#ffda88', 10);
+      if (col === '#092C39AB' && w === 97) return box(x, y + 17, 103, 130, '#06131ab5', 7);
+      return box(x, y, w, h, col, r);
+    };
+    const enamel = {
+      '#082E38': '#0a242b',
+      '#136071': '#163f43',
+      '#B8351D': '#912c1e',
+      '#FFF2CF': '#f5e3bf',
+    };
+    ui.panel = (x, y, w, h, col = '#082E38') => {
+      if (w === 102 && h === 129) return;
+      const frame = (delta, color) => {
+        const a = w / 2 + delta,
+          b = h / 2 + delta,
+          c = min(9, b / 3);
+        ui.polygon(
+          [
+            [-a + c, -b],
+            [a - c, -b],
+            [a, -b + c],
+            [a, b - c],
+            [a - c, b],
+            [-a + c, b],
+            [-a, b - c],
+            [-a, -b + c],
+          ].map(([dx, dy]) => ({ x: x + dx, y: y + dy })),
+          color,
+        );
+      };
+      frame(2.5, '#160f0c');
+      frame(1.25, '#d7a55c');
+      frame(0, enamel[col] || col);
+      if (w > 310 && h > 240 && col === '#FFF2CF') {
+        frame(-8, '#bc9055');
+        frame(-9, enamel[col]);
+      }
+    };
+    const field = game.field.bind(game);
+    const sea = { '#15505A': '#154650', '#185964': '#18505a', '#B0D4C9': '#adc6bc' };
+    game.field = (bounds, color, symbol) =>
+      field(
+        bounds,
+        (i) => {
+          const original = color(i);
+          return sea[original] || original;
+        },
+        symbol,
+      );
+  }
+
   function prepareHome() {
     // Each settings change rebuilds the native home node. Keep its actions,
     // but suspend its old artwork while our home scene is on screen.
@@ -620,15 +707,26 @@
   function poll(stamp) {
     captain ??= window.cc?.director?.getScene()?.getChildByName('Captain')?.getComponent('Captain');
     const count = assets.filter((key) => captain?.port?.art?.has(key)).length;
-    const ready = air && room && title && count === assets.length && captain.lobbyTick;
+    const ready =
+      air &&
+      room &&
+      title &&
+      instruments &&
+      rivals &&
+      supply &&
+      count === assets.length &&
+      captain.lobbyTick;
     const target = ready
       ? 1
       : ((air?.width ? 1 : 0) +
           (room?.width ? 1 : 0) +
           (title?.width ? 1 : 0) +
+          (instruments?.width ? 1 : 0) +
+          (rivals?.width ? 1 : 0) +
+          (supply?.width ? 1 : 0) +
           count +
           (captain?.port ? 1 : 0)) /
-        14;
+        17;
     const dt = Math.max(0, stamp - last) / 1000;
     const previous = Math.floor(progress * 100);
     progress = max(progress, min(target, progress + dt * (reduced ? 10 : 0.73)));
@@ -639,6 +737,7 @@
     if (ready && progress === 1) {
       clearTimeout(timeout);
       retry.hidden = meter.hidden = true;
+      fitOut(captain);
       prepareHome();
       readyAt = stamp;
       setMode('revealing');
