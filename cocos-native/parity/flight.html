@@ -1,30 +1,98 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>起飞吧！机长 · Cocos Engine 3.8.7</title><style>*{margin:0;overflow:hidden;touch-action:none}body{background:#092738}html,body,#GameDiv,#Cocos3dGameContainer,#GameCanvas{width:100%;height:100%;padding:0;border:0}#GameCanvas{display:block;width:100%!important;height:100%!important}</style><div id="GameDiv"><div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div></div><style>
-#boot{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#235769,#092738 65%);color:#fff5d4;font-family:system-ui,sans-serif;transition:opacity .25s}
-#boot.done{opacity:0;pointer-events:none}#boot .panel{width:min(62%,560px);text-align:center}#boot h1{font-size:clamp(22px,4.5vw,52px);letter-spacing:.08em;margin:0 0 12px;color:#ffe586;text-shadow:0 3px #713613}#boot .sub{font-size:clamp(12px,1.8vw,20px);letter-spacing:.2em;color:#91d8dc;margin-bottom:28px}#boot .track{height:18px;border:2px solid #a6c9c9;border-radius:12px;background:#102c3b;padding:3px;box-shadow:0 4px 12px #0005}#boot .fill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#e9862e,#ffe586);transition:width .25s ease}#boot .status{display:flex;justify-content:space-between;margin-top:12px;font-size:clamp(12px,1.8vw,20px)}#boot button{margin-top:18px;padding:10px 24px;border:0;border-radius:8px;background:#ffe586;color:#713613;font-weight:bold;cursor:pointer}#boot button[hidden]{display:none}
-</style>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>起飞吧！机长 · Cocos Engine 3.8.7</title><style>*{margin:0;overflow:hidden;touch-action:none}body{background:#092738}html,body,#GameDiv,#Cocos3dGameContainer,#GameCanvas{width:100%;height:100%;padding:0;border:0}#GameCanvas{display:block;width:100%!important;height:100%!important}</style><div id="GameDiv"><div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div></div>
 <style>
-#boot{background:linear-gradient(#12394e,#286c80 65%,#153b48);transition:opacity .42s}#boot .panel{position:relative;z-index:2;width:min(68%,620px);align-self:end;margin-bottom:5vh;text-shadow:0 2px 4px #092738}#boot h1{font-size:clamp(22px,4vw,48px);margin-bottom:4px}#boot .sub{margin-bottom:12px}#boot .hint{font-size:clamp(12px,1.7vw,18px);color:#d9f4ed;margin:10px 0}#boot .sky{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}#boot .panel{transition:opacity .35s,transform .45s}#boot.launch .panel{opacity:0;transform:translateY(25px)}#boot .entry{position:absolute;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .3s;font-size:clamp(24px,5vw,64px);font-weight:900;color:#ffe586;text-shadow:0 4px #713613;letter-spacing:.12em}#boot.launch .entry{opacity:1}#boot.done{opacity:0}#boot:focus-visible{outline:3px solid #ffe586;outline-offset:-4px}
-</style><div id="boot" tabindex="0" aria-label="加载小游戏，点击或按空格起飞"><canvas class="sky" aria-hidden="true"></canvas><div class="entry">准备起飞！</div><div class="panel"><h1>起飞吧！机长</h1><div class="sub">FLIGHT PREPARATION</div><div class="hint">点击屏幕起飞 · 松开下降</div><div class="track" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div></div><div class="status"><span role="status">正在加载游戏引擎…</span><span class="percent">0%</span></div><button hidden type="button">重新加载</button></div></div>
+#boot{position:fixed;inset:0;background:#35c9de url(bay.webp) center/cover;color:white;user-select:none;font:900 2.3vw system-ui,sans-serif;text-align:center;transition:opacity .32s}
+#pilot,.storm{position:absolute;top:0;left:0;width:14vw;height:14vw;background:url(pilots.webp) left/200% 100%;will-change:transform}
+.storm{width:15vw;height:15vw;background-position:right;transition:opacity .25s}
+#pilot.hit{animation:zap .16s 3}
+@keyframes zap{50%{filter:brightness(2);opacity:.45}}
+#hint,#meter{position:absolute;left:50%;transform:translateX(-50%);transition:opacity .25s;paint-order:stroke fill;-webkit-text-stroke:.55vw #0e3052;text-shadow:0 .28vw .15vw #102b49}
+#hint{top:74%;padding:0 1vw;white-space:nowrap}
+#hint svg{vertical-align:middle;width:3vw;height:3vw;margin-right:.6vw}
+#meter{top:83%;width:54%;height:3.8vw;padding:.42vw;border:.27vw solid #522514;border-radius:5vw;background:linear-gradient(#fffcc1,#ffc349 43%,#ba591b 80%,#ffdb61);box-shadow:0 .35vw #331d25,0 .7vw 1vw #13315577}
+#track,#fill{height:100%;border-radius:5vw}
+#track{background:linear-gradient(#031e36,#086078);box-shadow:inset 0 .24vw .28vw #001327;border:.2vw solid #552d12;box-sizing:border-box}
+#fill{width:0;background:linear-gradient(#fff9a4,#ffd532 39%,#ffae0c 54%,#ff8410 87%,#ffcc30);box-shadow:inset 0 .24vw .1vw #fffdb5,0 0 .8vw #ffbc11}
+#percent{position:absolute;right:4%;top:50%;transform:translateY(-50%);font-style:italic;padding:.55vw}
+#retry{position:absolute;top:71%;left:50%;transform:translateX(-50%);color:#142f4b;font:inherit;background:#ffdc72;border:.25vw solid #502611;border-radius:2vw;padding:.3vw 2vw}
+#mist{position:absolute;inset:-10%;background:radial-gradient(ellipse at 34% 30%,white 15%,transparent 48%),radial-gradient(ellipse at 20% 73%,white 19%,transparent 50%),linear-gradient(90deg,transparent,#fff 36%,#ebfaff);transform:translateX(110%)}
+.launch #hint,.launch .storm,.launch #meter,#boot.done{opacity:0}
+.launch #mist{transition:transform .48s .37s ease-in-out;transform:translateX(-22%)}
+@media(prefers-reduced-motion:reduce){#boot,#boot *{animation:none!important;transition:none!important}}
+</style>
+<div id="boot">
+ <div id="pilot"></div>
+ <div id="hint"><svg viewBox="0 0 40 40" fill="white" stroke="#103450" stroke-width="3" stroke-linecap="round"><path d="M13 6V2M5 10L2 7M21 10L25 6M15 37L4 24Q2 18 8 19L13 23V12Q16 7 19 12V19Q23 16 26 20Q30 19 31 23Q37 22 35 29L32 37Z"/></svg>点击上升，松开下降</div>
+ <div id="meter" role="progressbar" aria-label="游戏加载"><div id="track"><div id="fill"></div></div><span id="percent">0%</span></div>
+ <button id="retry" hidden>加载超时，点击重试</button>
+ <div id="mist"></div>
+</div>
 <script>
-(()=>{const boot=document.getElementById('boot'),bar=boot.querySelector('.track'),fill=boot.querySelector('.fill'),status=boot.querySelector('[role=status]'),percent=boot.querySelector('.percent'),retry=boot.querySelector('button');const assets=['room','atlas','cabin','duel','cards','title','radar','fleet','chest'];let progress=0,timer,finished=false;const started=performance.now();
-function set(n,label){progress=Math.max(progress,n);fill.style.width=progress+'%';bar.setAttribute('aria-valuenow',String(progress));percent.textContent=progress+'%';status.textContent=label}
-function fail(){if(finished)return;status.textContent='加载遇到问题，可重新尝试';retry.hidden=false}
-retry.onclick=()=>location.reload();
-window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail()},true);
-window.addEventListener('unhandledrejection',fail);
-
-const sky=boot.querySelector('.sky'),ctx=sky.getContext('2d');let w=0,h=0,py=.43,vy=0,held=false,last=0,travel=0,launchAt=0,raf=0;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const route=Array.from({length:12},(_,j)=>({x:j*155,y:.14+Math.random()*.31,r:18+Math.random()*25}));const clouds=Array.from({length:13},()=>({x:Math.random()*1800,y:.05+Math.random()*.45,s:20+Math.random()*42}));
-function resize(){w=sky.clientWidth;h=sky.clientHeight;const d=Math.min(2,devicePixelRatio||1);sky.width=Math.round(w*d);sky.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0)}
-function plane(x,y,angle,scale){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(scale,scale);ctx.lineJoin='round';ctx.lineWidth=2.5;ctx.strokeStyle='#633b29';ctx.fillStyle='#ffe586';ctx.beginPath();ctx.moveTo(32,0);ctx.lineTo(-19,-10);ctx.lineTo(-30,-23);ctx.lineTo(-36,-23);ctx.lineTo(-30,0);ctx.lineTo(-36,19);ctx.lineTo(-26,19);ctx.lineTo(-15,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#ed8738';ctx.beginPath();ctx.moveTo(-5,-4);ctx.lineTo(-22,-27);ctx.lineTo(-9,-27);ctx.lineTo(15,-2);ctx.lineTo(-5,20);ctx.lineTo(-18,20);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#a4e8ed';ctx.beginPath();ctx.ellipse(9,-4,9,5,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.strokeStyle='#fff5d4';ctx.beginPath();ctx.moveTo(35,-10);ctx.lineTo(35,10);ctx.stroke();ctx.restore()}
-function frame(now){if(!w||!h){raf=requestAnimationFrame(frame);return}const dt=Math.min(.04,(now-(last||now))/1000);last=now;travel+=dt*(reduced?35:120);if(!launchAt){vy+=dt*(held?-1.5:.8);vy=Math.max(-.48,Math.min(.38,vy));py+=vy*dt;if(py<.10){py=.10;vy=0}if(py>.49){py=.49;vy=0}}ctx.clearRect(0,0,w,h);for(const c of clouds){const x=((c.x-travel*.35)%1800+1800)%1800/1800*w;ctx.fillStyle='#d6f4ee26';ctx.beginPath();ctx.ellipse(x,c.y*h,c.s,c.s*.36,0,0,Math.PI*2);ctx.ellipse(x-c.s*.4,c.y*h+5,c.s*.65,c.s*.27,0,0,Math.PI*2);ctx.fill()}ctx.strokeStyle='#ffe58680';ctx.lineWidth=2;ctx.setLineDash([5,9]);ctx.beginPath();let first=true;for(let j=-1;j<14;j++){const pos=j*155-(travel%155);const q=route[((j+Math.floor(travel/155))%12+12)%12];const x=pos/1100*w,y=q.y*h;if(first){ctx.moveTo(x,y);first=false}else ctx.lineTo(x,y)}ctx.stroke();ctx.setLineDash([]);let t=launchAt?Math.min(1,(now-launchAt)/850):0;const ease=t*t;const x=w*(.26+1.0*ease),y=h*(py-.38*ease);ctx.strokeStyle='#fff5d480';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-40,y);ctx.lineTo(x-85-100*t,y+8);ctx.stroke();plane(x,y,launchAt?-.30:vy*.8,Math.max(.65,Math.min(1.6,w/850))*(1+.4*t));raf=requestAnimationFrame(frame)}
-const observer=new ResizeObserver(resize);observer.observe(sky);resize();raf=requestAnimationFrame(frame);
-function lift(e){if(finished||e.target.closest('button'))return;held=true;vy=-.38;if(e.pointerId!==undefined)try{boot.setPointerCapture(e.pointerId)}catch{}}
-boot.addEventListener('pointerdown',lift);for(const ev of ['pointerup','pointercancel','lostpointercapture'])boot.addEventListener(ev,()=>held=false);window.addEventListener('blur',()=>held=false);window.addEventListener('keydown',e=>{if(e.code==='Space'&&!finished&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)lift(e)}});window.addEventListener('keyup',e=>{if(e.code==='Space')held=false});
-function enter(){retry.hidden=true;held=false;launchAt=performance.now();boot.classList.add('launch');setTimeout(()=>{boot.classList.add('done');setTimeout(()=>{cancelAnimationFrame(raf);observer.disconnect();boot.remove()},450)},reduced?100:850)}
-
-function poll(){if(finished)return;let captain;try{captain=window.cc?.director?.getScene()?.getChildByName('Captain')?.getComponent('Captain')}catch{}const art=captain?.port?.art;const count=art?assets.filter(a=>art.has(a)).length:0;if(captain?.lobbyTick&&count===assets.length){finished=true;clearInterval(timer);set(100,'准备起飞！');enter();return}if(!retry.hidden)return;if(captain?.port)set(30+Math.floor(65*count/assets.length),'正在加载游戏资源 '+count+'/'+assets.length);else if(document.body.dataset.engine)set(25,'正在初始化驾驶舱…');else set(5,'正在加载游戏引擎…');if(performance.now()-started>45000)fail()}
-timer=setInterval(poll,100);poll();
+(()=>{
+ const el=id=>document.getElementById(id);
+ const boot=el('boot'),pilot=el('pilot'),retry=el('retry');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const assets=['room','atlas','cabin','duel','cards','title','radar','fleet','chest'];
+ const start=performance.now(),events=new AbortController(),opts={signal:events.signal};
+ let last=start,y=47,v=0,held=false,progress=0,launch=0,flash=0;
+ let low=Math.random()<.5;
+ function reset(c,x){
+   c.x=x;c.y=(low?54:33)+Math.random()*7;c.hit=false;low=!low;
+ }
+ const clouds=[43,68,94,120,146].map(x=>{
+   const node=document.createElement('div');node.className='storm';boot.prepend(node);
+   const c={node};reset(c,x+Math.random()*4);return c;
+ });
+ function lift(){if(!launch){held=true;v=-37}}
+ function release(){held=false}
+ boot.onpointerdown=e=>{
+   if(e.target===retry||!e.isPrimary)return;
+   boot.setPointerCapture(e.pointerId);lift();
+ };
+ boot.onpointerup=boot.onpointercancel=boot.onlostpointercapture=release;
+ window.addEventListener('blur',release,opts);
+ window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&e.target!==retry){e.preventDefault();lift()}},opts);
+ window.addEventListener('keyup',e=>{if(e.code==='Space')release()},opts);
+ retry.onclick=()=>location.reload();
+ function poll(now,dt){
+   const captain=window.cc?.director?.getScene()?.getChildByName('Captain')?.getComponent('Captain');
+   const count=assets.filter(a=>captain?.port?.art?.has(a)).length;
+   const ready=count===assets.length&&captain.lobbyTick;
+   const target=ready?100:captain?.port?30+65*count/assets.length:document.body.dataset.engine?25:6;
+   progress=Math.max(progress,Math.min(target,progress+dt*(reduced?1000:64)));
+   el('fill').style.width=progress+'%';
+   el('percent').textContent=Math.floor(progress)+'%';
+   el('meter').setAttribute('aria-valuenow',Math.floor(progress));
+   if(ready&&progress===100){
+     retry.hidden=true;launch=now;boot.classList.add('launch');events.abort();
+   }else if(now-start>45000){
+     el('hint').hidden=true;retry.hidden=false;
+   }
+ }
+ function frame(now){
+   const dt=Math.min(.065,(now-last)/1000);last=now;
+   if(!launch)poll(now,dt);
+   const t=launch?(now-launch)/850:0;
+   if(!launch){
+     v=Math.max(-42,Math.min(30,v+(held?-100:120)*dt));
+     y=Math.max(16,Math.min(65,y+v*dt));
+     if(y===16||y===65)v=0;
+   }
+   for(const c of clouds){
+     c.x-=dt*(reduced?6:19);
+     if(c.x<-9)reset(c,Math.max(...clouds.map(o=>o.x))+22+Math.random()*8);
+     c.node.style.transform='translate('+c.x+'vw,'+c.y+'vh) translate(-50%,-50%)';
+     if(!launch&&!c.hit&&((c.x-14)/9)**2+((c.y-y)/12)**2<1){
+       c.hit=true;flash=now+480;
+     }
+   }
+   pilot.classList.toggle('hit',now<flash&&!launch);
+   pilot.style.transform='translate('+(14+115*t*t)+'vw,'+(y-23*t*t)+'vh) translate(-50%,-50%) rotate('+(launch?-10:v*.35)+'deg)';
+   if(launch&&(reduced||t>=1)){
+     boot.classList.add('done');setTimeout(()=>boot.remove(),reduced?0:330);return;
+   }
+   requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
 })();
 </script>
 <script type=module src="./play.js?v=3582f64c"></script></html>
