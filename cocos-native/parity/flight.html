@@ -13,6 +13,12 @@
 #track{background:linear-gradient(#031e36,#086078);box-shadow:inset 0 .24vw .28vw #001327;border:.2vw solid #552d12;box-sizing:border-box}
 #fill{width:0;background:linear-gradient(#fff9a4,#ffd532 39%,#ffae0c 54%,#ff8410 87%,#ffcc30);box-shadow:inset 0 .24vw .1vw #fffdb5,0 0 .8vw #ffbc11}
 #percent{position:absolute;right:4%;top:50%;transform:translateY(-50%);font-style:italic;padding:.55vw}
+#points{position:absolute;right:2.5%;top:4%;display:flex;align-items:center;gap:.8vw;padding:.25vw 1.45vw;border:.23vw solid #ffdc81;border-radius:4vw;box-shadow:0 .22vw #542b18,0 0 0 .16vw #502718;background:linear-gradient(#17476b,#09233f);font-size:1.8vw;text-shadow:0 .16vw #001528;pointer-events:none}
+#points::before{content:"★";color:#ffcc3e;font-size:2.35vw}
+#score{font-size:2.35vw;color:#ffe692;font-variant-numeric:tabular-nums}
+#enter{position:absolute;top:83%;left:50%;transform:translateX(-50%);width:25vw;height:6.2vw;border:.27vw solid #602514;border-radius:4vw;box-shadow:inset 0 0 0 .36vw #ffdc73,inset 0 .65vw #fff7af,0 .4vw #85301a,0 .7vw .6vw #09273888;background:linear-gradient(#ffcc4c,#ff8723 49%,#f8561a 51%,#dd3913);color:#fffbe8;cursor:pointer;font:inherit;font-size:3vw;letter-spacing:.18vw;paint-order:stroke fill;-webkit-text-stroke:.52vw #872913;text-shadow:0 .28vw #802615}
+#enter:active{transform:translate(-50%,.3vw)}
+.launch #points,.launch #enter{visibility:hidden}
 #retry{position:absolute;top:71%;left:50%;transform:translateX(-50%);color:#142f4b;font:inherit;background:#ffdc72;border:.25vw solid #502611;border-radius:2vw;padding:.3vw 2vw}
 #mist{position:absolute;inset:-10%;background:radial-gradient(ellipse at 34% 30%,white 15%,transparent 48%),radial-gradient(ellipse at 20% 73%,white 19%,transparent 50%),linear-gradient(90deg,transparent,#fff 36%,#ebfaff);transform:translateX(110%)}
 .launch #hint,.launch .storm,.launch #meter,#boot.done{opacity:0}
@@ -24,19 +30,22 @@
  <div id="hint"><svg viewBox="0 0 40 40" fill="white" stroke="#103450" stroke-width="3" stroke-linecap="round"><path d="M13 6V2M5 10L2 7M21 10L25 6M15 37L4 24Q2 18 8 19L13 23V12Q16 7 19 12V19Q23 16 26 20Q30 19 31 23Q37 22 35 29L32 37Z"/></svg>点击上升，松开下降</div>
  <div id="meter" role="progressbar" aria-label="游戏加载"><div id="track"><div id="fill"></div></div><span id="percent">0%</span></div>
  <button id="retry" hidden>加载超时，点击重试</button>
+ <div id="points">分数 <span id="score">0</span></div>
+ <button id="enter" hidden>进入游戏</button>
  <div id="mist"></div>
 </div>
 <script>
 (()=>{
  const el=id=>document.getElementById(id);
- const boot=el('boot'),pilot=el('pilot'),retry=el('retry');
+ const boot=el('boot'),pilot=el('pilot'),retry=el('retry'),enter=el('enter');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const assets=['room','atlas','cabin','duel','cards','title','radar','fleet','chest'];
  const start=performance.now(),events=new AbortController(),opts={signal:events.signal};
  let last=start,y=47,v=0,held=false,progress=0,launch=0,flash=0;
+ let score=0;
  let low=Math.random()<.5;
  function reset(c,x){
-   c.x=x;c.y=(low?54:33)+Math.random()*7;c.hit=false;low=!low;
+   c.x=x;c.y=(low?54:33)+Math.random()*7;c.hit=false;c.passed=false;low=!low;
  }
  const clouds=[43,68,94,120,146].map(x=>{
    const node=document.createElement('div');node.className='storm';boot.prepend(node);
@@ -45,14 +54,18 @@
  function lift(){if(!launch){held=true;v=-37}}
  function release(){held=false}
  boot.onpointerdown=e=>{
-   if(e.target===retry||!e.isPrimary)return;
+   if(e.target.closest("button")||!e.isPrimary)return;
    boot.setPointerCapture(e.pointerId);lift();
  };
  boot.onpointerup=boot.onpointercancel=boot.onlostpointercapture=release;
  window.addEventListener('blur',release,opts);
- window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&e.target!==retry){e.preventDefault();lift()}},opts);
+ window.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest?.("button")){e.preventDefault();lift()}},opts);
  window.addEventListener('keyup',e=>{if(e.code==='Space')release()},opts);
  retry.onclick=()=>location.reload();
+ enter.onclick=()=>{
+   if(enter.hidden||launch)return;
+   launch=performance.now();boot.classList.add('launch');events.abort();
+ };
  function poll(now,dt){
    const captain=window.cc?.director?.getScene()?.getChildByName('Captain')?.getComponent('Captain');
    const count=assets.filter(a=>captain?.port?.art?.has(a)).length;
@@ -63,14 +76,14 @@
    el('percent').textContent=Math.floor(progress)+'%';
    el('meter').setAttribute('aria-valuenow',Math.floor(progress));
    if(ready&&progress===100){
-     retry.hidden=true;launch=now;boot.classList.add('launch');events.abort();
+     retry.hidden=true;el('hint').hidden=false;el('meter').hidden=true;enter.hidden=false;
    }else if(now-start>45000){
      el('hint').hidden=true;retry.hidden=false;
    }
  }
  function frame(now){
    const dt=Math.min(.065,(now-last)/1000);last=now;
-   if(!launch)poll(now,dt);
+   if(enter.hidden)poll(now,dt);
    const t=launch?(now-launch)/850:0;
    if(!launch){
      v=Math.max(-42,Math.min(30,v+(held?-100:120)*dt));
@@ -83,6 +96,11 @@
      c.node.style.transform='translate('+c.x+'vw,'+c.y+'vh) translate(-50%,-50%)';
      if(!launch&&!c.hit&&((c.x-14)/9)**2+((c.y-y)/12)**2<1){
        c.hit=true;flash=now+480;
+     }
+     // Award only once, after the entire collision zone has cleared the plane.
+     if(!launch&&!c.passed&&c.x<14-9){
+       c.passed=true;
+       if(!c.hit)el('score').textContent=++score;
      }
    }
    pilot.classList.toggle('hit',now<flash&&!launch);
