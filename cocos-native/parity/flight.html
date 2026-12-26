@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
     <link rel="icon" href="data:," />
-    <link rel="preload" href="./departure.webp" as="image" fetchpriority="high" />
-    <link rel="preload" href="./sky-duel.webp" as="image" />
+    <link rel="preload" href="./departure.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="./sky-duel.webp" as="image" crossorigin />
     <link rel="preload" href="./flight-serif.woff" as="font" type="font/woff" crossorigin />
     <title>Sky Duel · Cocos Engine 3.8.7</title>
     <style>
@@ -38,67 +38,12 @@
         width: 100% !important;
         height: 100% !important;
       }
-      #front {
-        position: fixed;
-        inset: 0;
-        z-index: 10;
-        isolation: isolate;
-        color: #ffeccd;
-        background: #081c27;
-        user-select: none;
-        -webkit-user-select: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      #scene {
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        inset: 0;
-      }
-      #front button {
-        position: absolute;
-        border: none;
-        cursor: pointer;
-        background: transparent;
-        color: transparent;
-        padding: 0;
-      }
-      #front button:focus-visible {
-        outline: 0.18vw solid #ffdc99;
-        outline-offset: -0.4vw;
-      }
-      #retry,
-      .status {
-        position: absolute;
-        top: 79%;
-        left: 66%;
-        width: 29%;
-        height: 10%;
-        font: bold 1.85vw system-ui;
-        text-align: center;
-        line-height: 5.6vw;
-        color: #ffeecd;
-      }
-      #front #retry {
-        background: #301b15;
-        color: #fff2d4;
-        border: 0.15vw solid #c7904d;
-        border-radius: 0.5vw;
-      }
     </style>
   </head>
   <body>
     <div id="GameDiv">
-      <div id="Cocos3dGameContainer"><canvas id="GameCanvas"></canvas></div>
+      <div id="Cocos3dGameContainer"><canvas id="GameCanvas" tabindex="0" aria-label="Sky Duel"></canvas></div>
     </div>
-    <main id="front" aria-label="Sky Duel">
-      <canvas id="scene" width="1280" height="720" aria-hidden="true"></canvas>
-      <div id="progress" role="progressbar" aria-label="正在加载" aria-valuemin="0" aria-valuemax="100">
-        <div class="status">准备起飞…</div>
-      </div>
-      <button id="retry" onclick="location.reload()" hidden>加载未完成，点击重试</button>
-    </main>
-    <script src="./hangar.js?v=sky-duel-1"></script>
-    <script type="module" src="./play.js?v=3582f64c"></script>
+    <script type="module" src="./play.js?v=7d9f7f6f6e77"></script>
   </body>
 </html>
