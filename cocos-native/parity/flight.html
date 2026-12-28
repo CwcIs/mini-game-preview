@@ -80,7 +80,7 @@
       let graphicsFailed = false;
       canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
       try {
-        await import('./play.js?v=d41f6a469ff6');
+        await import('./play.js?v=fe702c487f64');
       } catch (error) {
         const fallback = document.getElementById('failure').content;
         if (graphicsFailed || !self.WebGLRenderingContext) {
