@@ -6,19 +6,19 @@
     <link rel="icon" href="data:," />
     <link rel="preload" href="./departure.webp" as="image" crossorigin fetchpriority="high" />
     <link rel="preload" href="./sky-duel.webp" as="image" crossorigin />
-    <link rel="preload" href="./flight-serif.woff" as="font" type="font/woff" crossorigin />
-    <link rel="preload" href="./flight-brush.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="./flight-serif.woff?v=cb7ea67253b9" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="./flight-brush.woff?v=33b6a92fd5b4" as="font" type="font/woff" crossorigin />
     <title>Sky Duel · Cocos Engine 3.8.7</title>
     <style>
       @font-face {
         font-family: FlightBrush;
-        src: url(./flight-brush.woff) format('woff');
+        src: url(./flight-brush.woff?v=33b6a92fd5b4) format('woff');
         font-weight: 400;
         font-display: swap;
       }
       @font-face {
         font-family: FlightSerif;
-        src: url(./flight-serif.woff) format('woff');
+        src: url(./flight-serif.woff?v=cb7ea67253b9) format('woff');
         font-weight: 700;
         font-display: swap;
       }
@@ -80,7 +80,7 @@
       let graphicsFailed = false;
       canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
       try {
-        await import('./play.js?v=0406b56e8ae7');
+        await import('./play.js?v=21580536a6de');
       } catch (error) {
         const fallback = document.getElementById('failure').content;
         if (graphicsFailed || !self.WebGLRenderingContext) {
