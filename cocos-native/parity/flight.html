@@ -45,12 +45,53 @@
         width: 100% !important;
         height: 100% !important;
       }
+      #startup {
+        height: 100dvh;
+        background: linear-gradient(90deg,#03161324,#021211e8 58%,#021211f7), url(./duel.webp) center / cover;
+        color: #fff1cc;
+        font: 700 1.7vw/1.7 FlightSerif, "Songti SC", serif;
+        text-align: center;
+      }
+      #startup section { position: absolute; width: 46%; top: 50%; right: 3%; transform: translateY(-50%); }
+      #startup img { width: 59%; margin-bottom: 1.3vw; }
+      #startup h1 { font-size: 3.1vw; letter-spacing: .16em; }
+      #startup p { margin: 1.2vw auto 2.3vw; max-width: 34vw; color: #e6c89a; }
+      #startup a { display: inline-block; color: inherit; text-decoration: none; font-size: 2vw;
+        padding: .5vw 3.2vw; background: #863619; border: 2px solid #efc884; border-radius: 9px; }
     </style>
   </head>
   <body>
     <div id="GameDiv">
       <div id="Cocos3dGameContainer"><canvas id="GameCanvas" tabindex="0" aria-label="Sky Duel"></canvas></div>
     </div>
-    <script type="module" src="./play.js?v=810ce9422a2c"></script>
+    <template id="failure">
+      <main id="startup" role="alert">
+        <section>
+          <img src="./sky-duel.webp" alt="Sky Duel">
+          <h1>游戏加载失败</h1>
+          <p>请检查网络连接，然后重新加载游戏。</p>
+          <a href="">重新加载</a>
+        </section>
+      </main>
+    </template>
+    <script type="module">
+      // WebGL2 may be unavailable even if WebGL1 works. Let Cocos try both.
+      const canvas = document.getElementById('GameCanvas');
+      let graphicsFailed = false;
+      canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
+      try {
+        await import('./play.js?v=d41f6a469ff6');
+      } catch (error) {
+        const fallback = document.getElementById('failure').content;
+        if (graphicsFailed || !self.WebGLRenderingContext) {
+          fallback.querySelector('h1').textContent = '无法启动画面';
+          fallback.querySelector('p').textContent = '当前浏览器无法启用 WebGL。请开启硬件加速，或换用支持 WebGL 的浏览器。';
+        }
+        const retry = fallback.querySelector('a');
+        retry.href = location.href;
+        document.body.replaceChildren(fallback);
+        console.error(error);
+      }
+    </script>
   </body>
 </html>
