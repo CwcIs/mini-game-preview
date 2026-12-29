@@ -4,11 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
     <link rel="icon" href="data:," />
+    <link rel="modulepreload" href="./play.js?v=9b7f57b56c36" fetchpriority="high" />
     <link rel="preload" href="./departure.webp" as="image" crossorigin fetchpriority="high" />
     <link rel="preload" href="./sky-duel.webp" as="image" crossorigin />
     <link rel="preload" href="./flight-serif.woff?v=cb7ea67253b9" as="font" type="font/woff" crossorigin />
     <link rel="preload" href="./flight-brush.woff?v=33b6a92fd5b4" as="font" type="font/woff" crossorigin />
     <link rel="preload" href="./flight-grade.woff?v=4809bf668e39" as="font" type="font/woff" crossorigin />
+    <!-- Let the browser fetch lobby sheets during engine download and initialization.
+         Match the anonymous image requests Cocos makes so the responses are reused. -->
+    <link rel="preload" href="./deck-v1.webp" as="image" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./duel-desk.webp" as="image" crossorigin fetchpriority="low" />
     <title>Sky Duel · Cocos Engine 3.8.7</title>
     <style>
       @font-face {
@@ -52,6 +57,15 @@
         width: 100% !important;
         height: 100% !important;
       }
+      #cover { position: absolute; inset: 0; background: #071b26; pointer-events: none; }
+      #cover img { position: absolute; width: 100%; height: 100%; }
+      #cover img + img { left: 2.8%; top: 1.35%; width: 42.1%; height: 25.08%; }
+      #cover div { position: absolute; inset: 71% 0 0; background: linear-gradient(transparent,#03101aa2); }
+      #cover span { position: absolute; left: 67.35%; bottom: 14.8%; width: 26.88%; height: 2px; background: #ffe2a446; }
+      #cover span::before { content: ''; display: block; width: 42%; height: 100%; background: #ffde98;
+        animation: taxi 1.1s ease-in-out infinite alternate; }
+      @keyframes taxi { to { transform: translateX(138%); } }
+      @media (prefers-reduced-motion: reduce) { #cover span::before { animation: none; } }
       #startup {
         height: 100dvh;
         background: linear-gradient(90deg,#03161324,#021211e8 58%,#021211f7), url(./duel.webp) center / cover;
@@ -71,6 +85,11 @@
     <div id="GameDiv">
       <div id="Cocos3dGameContainer"><canvas id="GameCanvas" tabindex="0" aria-label="Sky Duel"></canvas></div>
     </div>
+    <div id="cover" role="status" aria-label="正在加载 Sky Duel">
+      <img crossorigin data-key="departure" src="./departure.webp" alt="">
+      <img crossorigin data-key="sky-duel" src="./sky-duel.webp" alt="">
+      <div></div><span></span>
+    </div>
     <template id="failure">
       <main id="startup" role="alert">
         <section>
@@ -87,7 +106,7 @@
       let graphicsFailed = false;
       canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
       try {
-        await import('./play.js?v=393ac977bdf8');
+        await import('./play.js?v=9b7f57b56c36');
       } catch (error) {
         const fallback = document.getElementById('failure').content;
         if (graphicsFailed || !self.WebGLRenderingContext) {
