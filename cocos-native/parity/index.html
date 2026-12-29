@@ -5,7 +5,135 @@ body{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right
 iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 </style>
 <body>
-<iframe title="Sky Duel" src="flight.html?v=3a4b7c40e50c"></iframe>
+<iframe title="Sky Duel" srcdoc="&lt;!doctype html>
+&lt;html lang=&quot;zh-CN&quot;>
+  &lt;head>
+    &lt;meta charset=&quot;utf-8&quot; />
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,user-scalable=no&quot; />
+    &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; />
+    &lt;link rel=&quot;modulepreload&quot; href=&quot;./play.js?v=aae24fd54d88&quot; fetchpriority=&quot;high&quot; />
+    &lt;link rel=&quot;preload&quot; href=&quot;./quick/departure.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;high&quot; />
+    &lt;link rel=&quot;preload&quot; href=&quot;./quick/sky-duel.webp&quot; as=&quot;image&quot; crossorigin />
+    &lt;link rel=&quot;preload&quot; href=&quot;./flight-serif.woff?v=cb7ea67253b9&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
+    &lt;link rel=&quot;preload&quot; href=&quot;./flight-brush.woff?v=33b6a92fd5b4&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
+    &lt;link rel=&quot;preload&quot; href=&quot;./flight-grade.woff?v=4809bf668e39&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
+    &lt;!-- Let the browser fetch lobby sheets during engine download and initialization.
+         Match the anonymous image requests Cocos makes so the responses are reused. -->
+    &lt;link rel=&quot;preload&quot; href=&quot;./quick/deck-v1.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
+    &lt;link rel=&quot;preload&quot; href=&quot;./quick/duel-desk.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
+    &lt;link rel=&quot;preload&quot; href=&quot;./quick/workshop.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
+    &lt;link rel=&quot;preload&quot; href=&quot;./quick/airmail.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
+    &lt;title>Sky Duel · Cocos Engine 3.8.7&lt;/title>
+    &lt;style>
+      @font-face {
+        font-family: FlightBrush;
+        src: url(./flight-brush.woff?v=33b6a92fd5b4) format('woff');
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: FlightSerif;
+        src: url(./flight-serif.woff?v=cb7ea67253b9) format('woff');
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: FlightGrade;
+        src: url(./flight-grade.woff?v=4809bf668e39) format('woff');
+        font-weight: 400;
+        font-display: swap;
+      }
+      * {
+        margin: 0;
+        overflow: hidden;
+        touch-action: none;
+      }
+      body {
+        background: #071b26;
+      }
+      html,
+      body,
+      #GameDiv,
+      #Cocos3dGameContainer,
+      #GameCanvas {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+      }
+      #GameCanvas {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      #cover { position: absolute; inset: 0; background: #071b26; pointer-events: none; }
+      #cover img { position: absolute; width: 100%; height: 100%; }
+      #cover img + img { left: 2.8%; top: 1.35%; width: 42.1%; height: 25.08%; }
+      #cover div { position: absolute; inset: 71% 0 0; background: linear-gradient(transparent,#03101aa2); }
+      #cover span { position: absolute; left: 67.35%; bottom: 14.8%; width: 26.88%; height: 2px; background: #ffe2a446; }
+      #cover span::before { content: ''; display: block; width: 42%; height: 100%; background: #ffde98;
+        animation: taxi 1.1s ease-in-out infinite alternate; }
+      @keyframes taxi { to { transform: translateX(138%); } }
+      @media (prefers-reduced-motion: reduce) { #cover span::before { animation: none; } }
+      #startup {
+        height: 100dvh;
+        background: linear-gradient(90deg,#03161324,#021211e8 58%,#021211f7), url(./duel.webp) center / cover;
+        color: #fff1cc;
+        font: 700 1.7vw/1.7 FlightSerif, &quot;Songti SC&quot;, serif;
+        text-align: center;
+      }
+      #startup section { position: absolute; width: 46%; top: 50%; right: 3%; transform: translateY(-50%); }
+      #startup img { width: 59%; margin-bottom: 1.3vw; }
+      #startup h1 { font-size: 3.1vw; letter-spacing: .16em; }
+      #startup p { margin: 1.2vw auto 2.3vw; max-width: 34vw; color: #e6c89a; }
+      #startup a { display: inline-block; color: inherit; text-decoration: none; font-size: 2vw;
+        padding: .5vw 3.2vw; background: #863619; border: 2px solid #efc884; border-radius: 9px; }
+    &lt;/style>
+  &lt;/head>
+  &lt;body>
+    &lt;div id=&quot;GameDiv&quot;>
+      &lt;div id=&quot;Cocos3dGameContainer&quot;>&lt;canvas id=&quot;GameCanvas&quot; tabindex=&quot;0&quot; aria-label=&quot;Sky Duel&quot;>&lt;/canvas>&lt;/div>
+    &lt;/div>
+    &lt;div id=&quot;cover&quot; role=&quot;status&quot; aria-label=&quot;正在加载 Sky Duel&quot;>
+      &lt;img crossorigin data-key=&quot;departure&quot; src=&quot;./quick/departure.webp&quot; alt=&quot;&quot;>
+      &lt;img crossorigin data-key=&quot;sky-duel&quot; src=&quot;./quick/sky-duel.webp&quot; alt=&quot;&quot;>
+      &lt;div>&lt;/div>&lt;span>&lt;/span>
+    &lt;/div>
+    &lt;template id=&quot;failure&quot;>
+      &lt;main id=&quot;startup&quot; role=&quot;alert&quot;>
+        &lt;section>
+          &lt;img src=&quot;./quick/sky-duel.webp&quot; alt=&quot;Sky Duel&quot;>
+          &lt;h1>游戏加载失败&lt;/h1>
+          &lt;p>请检查网络连接，然后重新加载游戏。&lt;/p>
+          &lt;a href=&quot;&quot;>重新加载&lt;/a>
+        &lt;/section>
+      &lt;/main>
+    &lt;/template>
+    &lt;script type=&quot;module&quot;>
+      // WebGL2 may be unavailable even if WebGL1 works. Let Cocos try both.
+      const canvas = document.getElementById('GameCanvas');
+      let graphicsFailed = false;
+      canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
+      try {
+        await import('./play.js?v=aae24fd54d88');
+      } catch (error) {
+        const fallback = document.getElementById('failure').content;
+        if (graphicsFailed || !self.WebGLRenderingContext) {
+          fallback.querySelector('h1').textContent = '无法启动画面';
+          fallback.querySelector('p').textContent = '当前浏览器无法启用 WebGL。请开启硬件加速，或换用支持 WebGL 的浏览器。';
+        }
+        const retry = fallback.querySelector('a');
+        if(location.href==='about:srcdoc'){
+          retry.href=document.baseURI;
+          retry.target='_parent';
+        }else retry.href=location.href;
+        document.body.replaceChildren(fallback);
+        console.error(error);
+      }
+    &lt;/script>
+  &lt;/body>
+&lt;/html>
+" src="flight.html?v=3b0217da6745"></iframe>
 <script>
 const stage=document.querySelector('iframe');
 function fit(){

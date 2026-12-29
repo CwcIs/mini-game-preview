@@ -4,16 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
     <link rel="icon" href="data:," />
-    <link rel="modulepreload" href="./play.js?v=9b7f57b56c36" fetchpriority="high" />
-    <link rel="preload" href="./departure.webp" as="image" crossorigin fetchpriority="high" />
-    <link rel="preload" href="./sky-duel.webp" as="image" crossorigin />
+    <link rel="modulepreload" href="./play.js?v=aae24fd54d88" fetchpriority="high" />
+    <link rel="preload" href="./quick/departure.webp" as="image" crossorigin fetchpriority="high" />
+    <link rel="preload" href="./quick/sky-duel.webp" as="image" crossorigin />
     <link rel="preload" href="./flight-serif.woff?v=cb7ea67253b9" as="font" type="font/woff" crossorigin />
     <link rel="preload" href="./flight-brush.woff?v=33b6a92fd5b4" as="font" type="font/woff" crossorigin />
     <link rel="preload" href="./flight-grade.woff?v=4809bf668e39" as="font" type="font/woff" crossorigin />
     <!-- Let the browser fetch lobby sheets during engine download and initialization.
          Match the anonymous image requests Cocos makes so the responses are reused. -->
-    <link rel="preload" href="./deck-v1.webp" as="image" crossorigin fetchpriority="low" />
-    <link rel="preload" href="./duel-desk.webp" as="image" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./quick/deck-v1.webp" as="image" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./quick/duel-desk.webp" as="image" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./quick/workshop.webp" as="image" crossorigin fetchpriority="low" />
+    <link rel="preload" href="./quick/airmail.webp" as="image" crossorigin fetchpriority="low" />
     <title>Sky Duel · Cocos Engine 3.8.7</title>
     <style>
       @font-face {
@@ -86,14 +88,14 @@
       <div id="Cocos3dGameContainer"><canvas id="GameCanvas" tabindex="0" aria-label="Sky Duel"></canvas></div>
     </div>
     <div id="cover" role="status" aria-label="正在加载 Sky Duel">
-      <img crossorigin data-key="departure" src="./departure.webp" alt="">
-      <img crossorigin data-key="sky-duel" src="./sky-duel.webp" alt="">
+      <img crossorigin data-key="departure" src="./quick/departure.webp" alt="">
+      <img crossorigin data-key="sky-duel" src="./quick/sky-duel.webp" alt="">
       <div></div><span></span>
     </div>
     <template id="failure">
       <main id="startup" role="alert">
         <section>
-          <img src="./sky-duel.webp" alt="Sky Duel">
+          <img src="./quick/sky-duel.webp" alt="Sky Duel">
           <h1>游戏加载失败</h1>
           <p>请检查网络连接，然后重新加载游戏。</p>
           <a href="">重新加载</a>
@@ -106,7 +108,7 @@
       let graphicsFailed = false;
       canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
       try {
-        await import('./play.js?v=9b7f57b56c36');
+        await import('./play.js?v=aae24fd54d88');
       } catch (error) {
         const fallback = document.getElementById('failure').content;
         if (graphicsFailed || !self.WebGLRenderingContext) {
@@ -114,7 +116,10 @@
           fallback.querySelector('p').textContent = '当前浏览器无法启用 WebGL。请开启硬件加速，或换用支持 WebGL 的浏览器。';
         }
         const retry = fallback.querySelector('a');
-        retry.href = location.href;
+        if(location.href==='about:srcdoc'){
+          retry.href=document.baseURI;
+          retry.target='_parent';
+        }else retry.href=location.href;
         document.body.replaceChildren(fallback);
         console.error(error);
       }
