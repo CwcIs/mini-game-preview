@@ -5,13 +5,13 @@ body{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right
 iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;visibility:hidden}
 </style>
 <body>
-<iframe title="Sky Duel" srcdoc="&lt;!doctype html>
+<iframe title="Sky Duel" data-inline="&lt;!doctype html>
 &lt;html lang=&quot;zh-CN&quot;>
   &lt;head>
     &lt;meta charset=&quot;utf-8&quot; />
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,user-scalable=no&quot; />
     &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    &lt;link rel=&quot;modulepreload&quot; href=&quot;./play.js?v=aae24fd54d88&quot; fetchpriority=&quot;high&quot; />
+    &lt;link rel=&quot;preload&quot; as=&quot;script&quot; href=&quot;./play.js?v=036972cde139&quot; fetchpriority=&quot;high&quot; />
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/departure.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;high&quot; />
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/sky-duel.webp&quot; as=&quot;image&quot; crossorigin />
     &lt;link rel=&quot;preload&quot; href=&quot;./flight-serif.woff?v=cb7ea67253b9&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
@@ -20,8 +20,20 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
     &lt;!-- Let the browser fetch lobby sheets during engine download and initialization.
          Match the anonymous image requests Cocos makes so the responses are reused. -->
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/deck-v1.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
-    &lt;link rel=&quot;preload&quot; href=&quot;./quick/duel-desk.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
-    &lt;link rel=&quot;preload&quot; href=&quot;./quick/workshop.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
+    &lt;script id=&quot;sky-preload&quot;>
+      // In a direct match only fetch the desk and model sheets if the
+      // player leaves for the hangar. Preload the board while JS is in flight.
+      try{window.skyInstant=window.parent.location.hash==='#play';}catch{}
+      const pictures=window.skyInstant
+        ? ['baize','folio','strait','rivals','racers','impacts','flight-case']
+        : ['duel-desk','workshop'];
+      for(const key of pictures){
+        const preload=document.createElement('link');
+        preload.rel='preload';preload.as='image';preload.crossOrigin='anonymous';
+        preload.fetchPriority='low';preload.href='./quick/'+key+'.webp';
+        document.head.appendChild(preload);
+      }
+    &lt;/script>
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/airmail.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
     &lt;title>Sky Duel · Cocos Engine 3.8.7&lt;/title>
     &lt;style>
@@ -76,8 +88,9 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
       @keyframes taxi { to { transform: translateX(138%); } }
       @media (prefers-reduced-motion: reduce) { #cover span::before { animation: none; } }
       #startup {
+        height: 100vh;
         height: 100dvh;
-        background: linear-gradient(90deg,#03161324,#021211e8 58%,#021211f7), url(./duel.webp) center / cover;
+        background: linear-gradient(90deg,#03161324,#021211e8 58%,#021211f7), url(./quick/duel-desk.webp) center / cover;
         color: #fff1cc;
         font: 700 1.7vw/1.7 FlightSerif, &quot;Songti SC&quot;, serif;
         text-align: center;
@@ -104,36 +117,65 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
         &lt;section>
           &lt;img src=&quot;./quick/sky-duel.webp&quot; alt=&quot;Sky Duel&quot;>
           &lt;h1>游戏加载失败&lt;/h1>
-          &lt;p>请检查网络连接，然后重新加载游戏。&lt;/p>
+          &lt;p>&lt;/p>
           &lt;a href=&quot;&quot;>重新加载&lt;/a>
         &lt;/section>
       &lt;/main>
     &lt;/template>
-    &lt;script type=&quot;module&quot;>
-      // WebGL2 may be unavailable even if WebGL1 works. Let Cocos try both.
+    &lt;script id=&quot;sky-start&quot;>
+      // Track bootstrap failures separately from missing art or audio.
       const canvas = document.getElementById('GameCanvas');
       let graphicsFailed = false;
+      let startupError;
       canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
-      try {
-        await import('./play.js?v=aae24fd54d88');
-      } catch (error) {
+      function onError(event) { startupError = event.error || new Error(event.message); }
+      window.addEventListener('error',onError);
+      function fail(code,error) {
+        window.removeEventListener('error',onError);
         const fallback = document.getElementById('failure').content;
-        if (graphicsFailed || !self.WebGLRenderingContext) {
-          fallback.querySelector('h1').textContent = '无法启动画面';
-          fallback.querySelector('p').textContent = '当前浏览器无法启用 WebGL。请开启硬件加速，或换用支持 WebGL 的浏览器。';
-        }
+        if (code==='ENGINE' &amp;&amp; (graphicsFailed || !self.WebGLRenderingContext)
+            &amp;&amp; !window.cc?.director?.root?.device) code='GL';
+        const tips = {
+          NET:'游戏脚本下载中断，请重新加载。',
+          JS:'浏览器未能运行游戏脚本，请更新系统后重试。',
+          GL:'无法启用 WebGL，请关闭其他游戏页面后重试。',
+          ENGINE:'游戏引擎未能启动，请重新加载。'
+        };
+        const suffix=error &amp;&amp; /^(Security|InvalidState|NotAllowed|Type|Syntax|Range|Reference)Error$/.test(error.name)
+          ? ' / '+error.name : '';
+        fallback.querySelector('p').textContent=tips[code]+'（'+code+suffix+'）';
         const retry = fallback.querySelector('a');
-        if(location.href==='about:srcdoc'){
-          retry.href=document.baseURI;
-          retry.target='_parent';
-        }else retry.href=location.href;
+        retry.href=location.href;
+        if(window.parent!==window){
+          try{retry.href=window.parent.location.href;retry.target='_parent';}catch{}
+        }
         document.body.replaceChildren(fallback);
-        console.error(error);
+        console.error(code,error);
       }
+      // Classic scripts work in WebViews without top-level await. Retry
+      // transfer errors only, never execute a partially initialized game twice.
+      function boot(attempt){
+        const runtime=document.createElement('script');
+        const src=new URL('./play.js?v=036972cde139',document.baseURI);
+        if(attempt)src.searchParams.set('retry','1');
+        runtime.src=src.href;
+        runtime.onerror=()=>{
+          runtime.remove();
+          if(!attempt&amp;&amp;!window.skyLocalAssets)setTimeout(()=>boot(1),400);
+          else fail('NET',new Error('Engine script unavailable'));
+        };
+        runtime.onload=()=>{
+          window.removeEventListener('error',onError);
+          if(!window.skyBoot)fail('JS',startupError);
+          else window.skyBoot.catch(error=>fail('ENGINE',error));
+        };
+        document.head.appendChild(runtime);
+      }
+      boot(0);
     &lt;/script>
   &lt;/body>
 &lt;/html>
-" src="flight.html?v=3b0217da6745"></iframe>
+" data-path="flight.html?v=5ffd9abdf523" data-engine="play.js?v=036972cde139"></iframe>
 <script>
 const stage=document.querySelector('iframe');
 function fit(){
@@ -158,6 +200,33 @@ function fit(){
   stage.style.visibility='visible';
 }
 fit();
+if(stage.dataset.path){
+  const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||
+    (navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+  if(apple||!('srcdoc' in stage)){
+    // Use a real, same-origin base URL in WKWebView. Start the engine
+    // request in parallel so loading the document adds no script waterfall.
+    const link=document.createElement('link');
+    link.rel='preload';link.as='script';
+    link.href=stage.dataset.engine;
+    document.head.appendChild(link);
+    // A cancelled navigation can omit the load event in WebKit. Only
+    // replace an empty frame, never a game already downloading its assets.
+    const recover=()=>{
+      clearTimeout(deadline);
+      stage.removeEventListener('load',recover);
+      try{
+        if(stage.contentDocument?.getElementById('sky-start')||
+           stage.contentDocument?.getElementById('startup'))return;
+      }catch{}
+      // Recover if a network filter blocked the subdocument itself.
+      if('srcdoc' in stage)stage.srcdoc=stage.dataset.inline;
+    };
+    const deadline=setTimeout(recover,2500);
+    stage.addEventListener('load',recover);
+    stage.src=stage.dataset.path;
+  }else stage.srcdoc=stage.dataset.inline;
+}
 if(window.ResizeObserver)new ResizeObserver(fit).observe(document.body);
 window.addEventListener('resize',fit);
 window.addEventListener('pageshow',fit);

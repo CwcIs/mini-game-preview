@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
     <link rel="icon" href="data:," />
-    <link rel="modulepreload" href="./play.js?v=aae24fd54d88" fetchpriority="high" />
+    <link rel="preload" as="script" href="./play.js?v=036972cde139" fetchpriority="high" />
     <link rel="preload" href="./quick/departure.webp" as="image" crossorigin fetchpriority="high" />
     <link rel="preload" href="./quick/sky-duel.webp" as="image" crossorigin />
     <link rel="preload" href="./flight-serif.woff?v=cb7ea67253b9" as="font" type="font/woff" crossorigin />
@@ -13,8 +13,20 @@
     <!-- Let the browser fetch lobby sheets during engine download and initialization.
          Match the anonymous image requests Cocos makes so the responses are reused. -->
     <link rel="preload" href="./quick/deck-v1.webp" as="image" crossorigin fetchpriority="low" />
-    <link rel="preload" href="./quick/duel-desk.webp" as="image" crossorigin fetchpriority="low" />
-    <link rel="preload" href="./quick/workshop.webp" as="image" crossorigin fetchpriority="low" />
+    <script id="sky-preload">
+      // In a direct match only fetch the desk and model sheets if the
+      // player leaves for the hangar. Preload the board while JS is in flight.
+      try{window.skyInstant=window.parent.location.hash==='#play';}catch{}
+      const pictures=window.skyInstant
+        ? ['baize','folio','strait','rivals','racers','impacts','flight-case']
+        : ['duel-desk','workshop'];
+      for(const key of pictures){
+        const preload=document.createElement('link');
+        preload.rel='preload';preload.as='image';preload.crossOrigin='anonymous';
+        preload.fetchPriority='low';preload.href='./quick/'+key+'.webp';
+        document.head.appendChild(preload);
+      }
+    </script>
     <link rel="preload" href="./quick/airmail.webp" as="image" crossorigin fetchpriority="low" />
     <title>Sky Duel · Cocos Engine 3.8.7</title>
     <style>
@@ -69,8 +81,9 @@
       @keyframes taxi { to { transform: translateX(138%); } }
       @media (prefers-reduced-motion: reduce) { #cover span::before { animation: none; } }
       #startup {
+        height: 100vh;
         height: 100dvh;
-        background: linear-gradient(90deg,#03161324,#021211e8 58%,#021211f7), url(./duel.webp) center / cover;
+        background: linear-gradient(90deg,#03161324,#021211e8 58%,#021211f7), url(./quick/duel-desk.webp) center / cover;
         color: #fff1cc;
         font: 700 1.7vw/1.7 FlightSerif, "Songti SC", serif;
         text-align: center;
@@ -97,32 +110,61 @@
         <section>
           <img src="./quick/sky-duel.webp" alt="Sky Duel">
           <h1>游戏加载失败</h1>
-          <p>请检查网络连接，然后重新加载游戏。</p>
+          <p></p>
           <a href="">重新加载</a>
         </section>
       </main>
     </template>
-    <script type="module">
-      // WebGL2 may be unavailable even if WebGL1 works. Let Cocos try both.
+    <script id="sky-start">
+      // Track bootstrap failures separately from missing art or audio.
       const canvas = document.getElementById('GameCanvas');
       let graphicsFailed = false;
+      let startupError;
       canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
-      try {
-        await import('./play.js?v=aae24fd54d88');
-      } catch (error) {
+      function onError(event) { startupError = event.error || new Error(event.message); }
+      window.addEventListener('error',onError);
+      function fail(code,error) {
+        window.removeEventListener('error',onError);
         const fallback = document.getElementById('failure').content;
-        if (graphicsFailed || !self.WebGLRenderingContext) {
-          fallback.querySelector('h1').textContent = '无法启动画面';
-          fallback.querySelector('p').textContent = '当前浏览器无法启用 WebGL。请开启硬件加速，或换用支持 WebGL 的浏览器。';
-        }
+        if (code==='ENGINE' && (graphicsFailed || !self.WebGLRenderingContext)
+            && !window.cc?.director?.root?.device) code='GL';
+        const tips = {
+          NET:'游戏脚本下载中断，请重新加载。',
+          JS:'浏览器未能运行游戏脚本，请更新系统后重试。',
+          GL:'无法启用 WebGL，请关闭其他游戏页面后重试。',
+          ENGINE:'游戏引擎未能启动，请重新加载。'
+        };
+        const suffix=error && /^(Security|InvalidState|NotAllowed|Type|Syntax|Range|Reference)Error$/.test(error.name)
+          ? ' / '+error.name : '';
+        fallback.querySelector('p').textContent=tips[code]+'（'+code+suffix+'）';
         const retry = fallback.querySelector('a');
-        if(location.href==='about:srcdoc'){
-          retry.href=document.baseURI;
-          retry.target='_parent';
-        }else retry.href=location.href;
+        retry.href=location.href;
+        if(window.parent!==window){
+          try{retry.href=window.parent.location.href;retry.target='_parent';}catch{}
+        }
         document.body.replaceChildren(fallback);
-        console.error(error);
+        console.error(code,error);
       }
+      // Classic scripts work in WebViews without top-level await. Retry
+      // transfer errors only, never execute a partially initialized game twice.
+      function boot(attempt){
+        const runtime=document.createElement('script');
+        const src=new URL('./play.js?v=036972cde139',document.baseURI);
+        if(attempt)src.searchParams.set('retry','1');
+        runtime.src=src.href;
+        runtime.onerror=()=>{
+          runtime.remove();
+          if(!attempt&&!window.skyLocalAssets)setTimeout(()=>boot(1),400);
+          else fail('NET',new Error('Engine script unavailable'));
+        };
+        runtime.onload=()=>{
+          window.removeEventListener('error',onError);
+          if(!window.skyBoot)fail('JS',startupError);
+          else window.skyBoot.catch(error=>fail('ENGINE',error));
+        };
+        document.head.appendChild(runtime);
+      }
+      boot(0);
     </script>
   </body>
 </html>
