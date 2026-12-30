@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
     <link rel="icon" href="data:," />
-    <link rel="preload" as="script" href="./play.js?v=036972cde139" fetchpriority="high" />
+    <link rel="preload" as="script" href="./play.js?v=c6b7df9b89a3" fetchpriority="high" />
     <link rel="preload" href="./quick/departure.webp" as="image" crossorigin fetchpriority="high" />
     <link rel="preload" href="./quick/sky-duel.webp" as="image" crossorigin />
     <link rel="preload" href="./flight-serif.woff?v=cb7ea67253b9" as="font" type="font/woff" crossorigin />
@@ -76,6 +76,8 @@
       #cover img + img { left: 2.8%; top: 1.35%; width: 42.1%; height: 25.08%; }
       #cover div { position: absolute; inset: 71% 0 0; background: linear-gradient(transparent,#03101aa2); }
       #cover span { position: absolute; left: 67.35%; bottom: 14.8%; width: 26.88%; height: 2px; background: #ffe2a446; }
+      #slow { position: absolute; right: 5.77%; bottom: 6.5%; pointer-events: auto;
+        font: 700 1.6vw/1.5 FlightSerif,serif; color: #fff1cc; text-shadow: 0 1px 4px #071b26; }
       #cover span::before { content: ''; display: block; width: 42%; height: 100%; background: #ffde98;
         animation: taxi 1.1s ease-in-out infinite alternate; }
       @keyframes taxi { to { transform: translateX(138%); } }
@@ -104,6 +106,7 @@
       <img crossorigin data-key="departure" src="./quick/departure.webp" alt="">
       <img crossorigin data-key="sky-duel" src="./quick/sky-duel.webp" alt="">
       <div></div><span></span>
+      <a id="slow" hidden>加载较慢，点击重试</a>
     </div>
     <template id="failure">
       <main id="startup" role="alert">
@@ -123,7 +126,19 @@
       canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
       function onError(event) { startupError = event.error || new Error(event.message); }
       window.addEventListener('error',onError);
+      function retryLink(link){
+        link.href=location.href;
+        if(window.parent!==window){
+          try{link.href=window.parent.location.href;link.target='_parent';}catch{}
+        }
+      }
+      // Offer a manual restart if the download stalls. Never run two engines.
+      const slow=document.getElementById('slow');
+      const patience=setTimeout(()=>{
+        if(slow.isConnected){retryLink(slow);slow.hidden=false;}
+      },12000);
       function fail(code,error) {
+        clearTimeout(patience);
         window.removeEventListener('error',onError);
         const fallback = document.getElementById('failure').content;
         if (code==='ENGINE' && (graphicsFailed || !self.WebGLRenderingContext)
@@ -137,11 +152,7 @@
         const suffix=error && /^(Security|InvalidState|NotAllowed|Type|Syntax|Range|Reference)Error$/.test(error.name)
           ? ' / '+error.name : '';
         fallback.querySelector('p').textContent=tips[code]+'（'+code+suffix+'）';
-        const retry = fallback.querySelector('a');
-        retry.href=location.href;
-        if(window.parent!==window){
-          try{retry.href=window.parent.location.href;retry.target='_parent';}catch{}
-        }
+        retryLink(fallback.querySelector('a'));
         document.body.replaceChildren(fallback);
         console.error(code,error);
       }
@@ -149,7 +160,7 @@
       // transfer errors only, never execute a partially initialized game twice.
       function boot(attempt){
         const runtime=document.createElement('script');
-        const src=new URL('./play.js?v=036972cde139',document.baseURI);
+        const src=new URL('./play.js?v=c6b7df9b89a3',document.baseURI);
         if(attempt)src.searchParams.set('retry','1');
         runtime.src=src.href;
         runtime.onerror=()=>{

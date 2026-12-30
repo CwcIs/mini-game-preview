@@ -11,7 +11,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
     &lt;meta charset=&quot;utf-8&quot; />
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,user-scalable=no&quot; />
     &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    &lt;link rel=&quot;preload&quot; as=&quot;script&quot; href=&quot;./play.js?v=036972cde139&quot; fetchpriority=&quot;high&quot; />
+    &lt;link rel=&quot;preload&quot; as=&quot;script&quot; href=&quot;./play.js?v=c6b7df9b89a3&quot; fetchpriority=&quot;high&quot; />
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/departure.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;high&quot; />
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/sky-duel.webp&quot; as=&quot;image&quot; crossorigin />
     &lt;link rel=&quot;preload&quot; href=&quot;./flight-serif.woff?v=cb7ea67253b9&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
@@ -83,6 +83,8 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
       #cover img + img { left: 2.8%; top: 1.35%; width: 42.1%; height: 25.08%; }
       #cover div { position: absolute; inset: 71% 0 0; background: linear-gradient(transparent,#03101aa2); }
       #cover span { position: absolute; left: 67.35%; bottom: 14.8%; width: 26.88%; height: 2px; background: #ffe2a446; }
+      #slow { position: absolute; right: 5.77%; bottom: 6.5%; pointer-events: auto;
+        font: 700 1.6vw/1.5 FlightSerif,serif; color: #fff1cc; text-shadow: 0 1px 4px #071b26; }
       #cover span::before { content: ''; display: block; width: 42%; height: 100%; background: #ffde98;
         animation: taxi 1.1s ease-in-out infinite alternate; }
       @keyframes taxi { to { transform: translateX(138%); } }
@@ -111,6 +113,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
       &lt;img crossorigin data-key=&quot;departure&quot; src=&quot;./quick/departure.webp&quot; alt=&quot;&quot;>
       &lt;img crossorigin data-key=&quot;sky-duel&quot; src=&quot;./quick/sky-duel.webp&quot; alt=&quot;&quot;>
       &lt;div>&lt;/div>&lt;span>&lt;/span>
+      &lt;a id=&quot;slow&quot; hidden>加载较慢，点击重试&lt;/a>
     &lt;/div>
     &lt;template id=&quot;failure&quot;>
       &lt;main id=&quot;startup&quot; role=&quot;alert&quot;>
@@ -130,7 +133,19 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
       canvas.addEventListener('webglcontextcreationerror', () => { graphicsFailed = true; });
       function onError(event) { startupError = event.error || new Error(event.message); }
       window.addEventListener('error',onError);
+      function retryLink(link){
+        link.href=location.href;
+        if(window.parent!==window){
+          try{link.href=window.parent.location.href;link.target='_parent';}catch{}
+        }
+      }
+      // Offer a manual restart if the download stalls. Never run two engines.
+      const slow=document.getElementById('slow');
+      const patience=setTimeout(()=>{
+        if(slow.isConnected){retryLink(slow);slow.hidden=false;}
+      },12000);
       function fail(code,error) {
+        clearTimeout(patience);
         window.removeEventListener('error',onError);
         const fallback = document.getElementById('failure').content;
         if (code==='ENGINE' &amp;&amp; (graphicsFailed || !self.WebGLRenderingContext)
@@ -144,11 +159,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
         const suffix=error &amp;&amp; /^(Security|InvalidState|NotAllowed|Type|Syntax|Range|Reference)Error$/.test(error.name)
           ? ' / '+error.name : '';
         fallback.querySelector('p').textContent=tips[code]+'（'+code+suffix+'）';
-        const retry = fallback.querySelector('a');
-        retry.href=location.href;
-        if(window.parent!==window){
-          try{retry.href=window.parent.location.href;retry.target='_parent';}catch{}
-        }
+        retryLink(fallback.querySelector('a'));
         document.body.replaceChildren(fallback);
         console.error(code,error);
       }
@@ -156,7 +167,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
       // transfer errors only, never execute a partially initialized game twice.
       function boot(attempt){
         const runtime=document.createElement('script');
-        const src=new URL('./play.js?v=036972cde139',document.baseURI);
+        const src=new URL('./play.js?v=c6b7df9b89a3',document.baseURI);
         if(attempt)src.searchParams.set('retry','1');
         runtime.src=src.href;
         runtime.onerror=()=>{
@@ -175,7 +186,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
     &lt;/script>
   &lt;/body>
 &lt;/html>
-" data-path="flight.html?v=5ffd9abdf523" data-engine="play.js?v=036972cde139"></iframe>
+" data-path="flight.html?v=268f07e56bfb" data-engine="play.js?v=c6b7df9b89a3"></iframe>
 <script>
 const stage=document.querySelector('iframe');
 function fit(){
