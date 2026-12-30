@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
     <link rel="icon" href="data:," />
-    <link rel="preload" as="script" href="./play.js?v=c6b7df9b89a3" fetchpriority="high" />
+    <link rel="preload" as="script" href="./play.js?v=7c9d4605e641" fetchpriority="high" />
     <link rel="preload" href="./quick/departure.webp" as="image" crossorigin fetchpriority="high" />
     <link rel="preload" href="./quick/sky-duel.webp" as="image" crossorigin />
     <link rel="preload" href="./flight-serif.woff?v=cb7ea67253b9" as="font" type="font/woff" crossorigin />
@@ -160,7 +160,7 @@
       // transfer errors only, never execute a partially initialized game twice.
       function boot(attempt){
         const runtime=document.createElement('script');
-        const src=new URL('./play.js?v=c6b7df9b89a3',document.baseURI);
+        const src=new URL('./play.js?v=7c9d4605e641',document.baseURI);
         if(attempt)src.searchParams.set('retry','1');
         runtime.src=src.href;
         runtime.onerror=()=>{
