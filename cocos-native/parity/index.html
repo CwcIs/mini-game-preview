@@ -11,7 +11,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
     &lt;meta charset=&quot;utf-8&quot; />
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,user-scalable=no&quot; />
     &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    &lt;link rel=&quot;preload&quot; as=&quot;script&quot; href=&quot;./play.js?v=7c9d4605e641&quot; fetchpriority=&quot;high&quot; />
+    &lt;link rel=&quot;preload&quot; as=&quot;script&quot; href=&quot;./play.js?v=135d3eef0b98&quot; fetchpriority=&quot;high&quot; />
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/departure.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;high&quot; />
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/sky-duel.webp&quot; as=&quot;image&quot; crossorigin />
     &lt;link rel=&quot;preload&quot; href=&quot;./flight-serif.woff?v=cb7ea67253b9&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
@@ -167,7 +167,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
       // transfer errors only, never execute a partially initialized game twice.
       function boot(attempt){
         const runtime=document.createElement('script');
-        const src=new URL('./play.js?v=7c9d4605e641',document.baseURI);
+        const src=new URL('./play.js?v=135d3eef0b98',document.baseURI);
         if(attempt)src.searchParams.set('retry','1');
         runtime.src=src.href;
         runtime.onerror=()=>{
@@ -186,7 +186,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
     &lt;/script>
   &lt;/body>
 &lt;/html>
-" data-path="flight.html?v=91e7673dc66c" data-engine="play.js?v=7c9d4605e641"></iframe>
+" data-path="flight.html?v=42582f236416" data-engine="play.js?v=135d3eef0b98"></iframe>
 <script>
 const stage=document.querySelector('iframe');
 function fit(){
