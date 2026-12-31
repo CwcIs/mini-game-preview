@@ -4,30 +4,31 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no" />
     <link rel="icon" href="data:," />
-    <link rel="preload" as="script" href="./play.js?v=5c108c147cd8" fetchpriority="high" />
+    <link rel="preload" as="script" href="./cocos.js?v=4aaa9d59839e" fetchpriority="high" />
+    <link rel="preload" as="script" href="./play.js?v=5b9fb64b1fab" fetchpriority="high" />
     <link rel="preload" href="./quick/departure.webp" as="image" crossorigin fetchpriority="high" />
     <link rel="preload" href="./quick/sky-duel.webp" as="image" crossorigin />
     <link rel="preload" href="./flight-serif.woff?v=cb7ea67253b9" as="font" type="font/woff" crossorigin />
     <link rel="preload" href="./flight-brush.woff?v=33b6a92fd5b4" as="font" type="font/woff" crossorigin />
-    <link rel="preload" href="./flight-grade.woff?v=4809bf668e39" as="font" type="font/woff" crossorigin />
     <!-- Let the browser fetch lobby sheets during engine download and initialization.
          Match the anonymous image requests Cocos makes so the responses are reused. -->
-    <link rel="preload" href="./quick/deck-v1.webp" as="image" crossorigin fetchpriority="low" />
     <script id="sky-preload">
       // In a direct match only fetch the desk and model sheets if the
       // player leaves for the hangar. Preload the board while JS is in flight.
       try{window.skyInstant=window.parent.location.hash==='#play';}catch{}
+      window.skyCompact=/Android/i.test(navigator.userAgent);
+      window.skyPath=path=>window.skyCompact&&/^quick\/(deck-v1|airmail|duel-desk|workshop)\.webp$/.test(path)
+        ?path.replace('quick/','phone/'):path;
       const pictures=window.skyInstant
         ? ['baize','folio','strait','rivals','racers','impacts','flight-case']
         : ['duel-desk','workshop'];
-      for(const key of pictures){
+      for(const key of ['deck-v1','airmail',...pictures]){
         const preload=document.createElement('link');
         preload.rel='preload';preload.as='image';preload.crossOrigin='anonymous';
-        preload.fetchPriority='low';preload.href='./quick/'+key+'.webp';
+        preload.fetchPriority='low';preload.href='./'+window.skyPath('quick/'+key+'.webp');
         document.head.appendChild(preload);
       }
     </script>
-    <link rel="preload" href="./quick/airmail.webp" as="image" crossorigin fetchpriority="low" />
     <title>Sky Duel · Cocos Engine 3.8.7</title>
     <style>
       @font-face {
@@ -158,17 +159,22 @@
       }
       // Classic scripts work in WebViews without top-level await. Retry
       // transfer errors only, never execute a partially initialized game twice.
-      function boot(attempt){
+      function boot(attempt,engine=true){
         const runtime=document.createElement('script');
-        const src=new URL('./play.js?v=5c108c147cd8',document.baseURI);
+        const src=new URL(engine?'./cocos.js?v=4aaa9d59839e':'./play.js?v=5b9fb64b1fab',document.baseURI);
         if(attempt)src.searchParams.set('retry','1');
         runtime.src=src.href;
         runtime.onerror=()=>{
           runtime.remove();
-          if(!attempt&&!window.skyLocalAssets)setTimeout(()=>boot(1),400);
+          if(!attempt&&!window.skyLocalAssets)setTimeout(()=>boot(1,engine),400);
           else fail('NET',new Error('Engine script unavailable'));
         };
         runtime.onload=()=>{
+          if(engine){
+            if(!window.SkyEngine)fail('JS',startupError);
+            else boot(0,false);
+            return;
+          }
           window.removeEventListener('error',onError);
           if(!window.skyBoot)fail('JS',startupError);
           else window.skyBoot.catch(error=>fail('ENGINE',error));

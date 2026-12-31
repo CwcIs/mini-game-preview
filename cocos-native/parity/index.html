@@ -11,30 +11,31 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
     &lt;meta charset=&quot;utf-8&quot; />
     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,user-scalable=no&quot; />
     &lt;link rel=&quot;icon&quot; href=&quot;data:,&quot; />
-    &lt;link rel=&quot;preload&quot; as=&quot;script&quot; href=&quot;./play.js?v=5c108c147cd8&quot; fetchpriority=&quot;high&quot; />
+    &lt;link rel=&quot;preload&quot; as=&quot;script&quot; href=&quot;./cocos.js?v=4aaa9d59839e&quot; fetchpriority=&quot;high&quot; />
+    &lt;link rel=&quot;preload&quot; as=&quot;script&quot; href=&quot;./play.js?v=5b9fb64b1fab&quot; fetchpriority=&quot;high&quot; />
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/departure.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;high&quot; />
     &lt;link rel=&quot;preload&quot; href=&quot;./quick/sky-duel.webp&quot; as=&quot;image&quot; crossorigin />
     &lt;link rel=&quot;preload&quot; href=&quot;./flight-serif.woff?v=cb7ea67253b9&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
     &lt;link rel=&quot;preload&quot; href=&quot;./flight-brush.woff?v=33b6a92fd5b4&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
-    &lt;link rel=&quot;preload&quot; href=&quot;./flight-grade.woff?v=4809bf668e39&quot; as=&quot;font&quot; type=&quot;font/woff&quot; crossorigin />
     &lt;!-- Let the browser fetch lobby sheets during engine download and initialization.
          Match the anonymous image requests Cocos makes so the responses are reused. -->
-    &lt;link rel=&quot;preload&quot; href=&quot;./quick/deck-v1.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
     &lt;script id=&quot;sky-preload&quot;>
       // In a direct match only fetch the desk and model sheets if the
       // player leaves for the hangar. Preload the board while JS is in flight.
       try{window.skyInstant=window.parent.location.hash==='#play';}catch{}
+      window.skyCompact=/Android/i.test(navigator.userAgent);
+      window.skyPath=path=>window.skyCompact&amp;&amp;/^quick\/(deck-v1|airmail|duel-desk|workshop)\.webp$/.test(path)
+        ?path.replace('quick/','phone/'):path;
       const pictures=window.skyInstant
         ? ['baize','folio','strait','rivals','racers','impacts','flight-case']
         : ['duel-desk','workshop'];
-      for(const key of pictures){
+      for(const key of ['deck-v1','airmail',...pictures]){
         const preload=document.createElement('link');
         preload.rel='preload';preload.as='image';preload.crossOrigin='anonymous';
-        preload.fetchPriority='low';preload.href='./quick/'+key+'.webp';
+        preload.fetchPriority='low';preload.href='./'+window.skyPath('quick/'+key+'.webp');
         document.head.appendChild(preload);
       }
     &lt;/script>
-    &lt;link rel=&quot;preload&quot; href=&quot;./quick/airmail.webp&quot; as=&quot;image&quot; crossorigin fetchpriority=&quot;low&quot; />
     &lt;title>Sky Duel · Cocos Engine 3.8.7&lt;/title>
     &lt;style>
       @font-face {
@@ -165,17 +166,22 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
       }
       // Classic scripts work in WebViews without top-level await. Retry
       // transfer errors only, never execute a partially initialized game twice.
-      function boot(attempt){
+      function boot(attempt,engine=true){
         const runtime=document.createElement('script');
-        const src=new URL('./play.js?v=5c108c147cd8',document.baseURI);
+        const src=new URL(engine?'./cocos.js?v=4aaa9d59839e':'./play.js?v=5b9fb64b1fab',document.baseURI);
         if(attempt)src.searchParams.set('retry','1');
         runtime.src=src.href;
         runtime.onerror=()=>{
           runtime.remove();
-          if(!attempt&amp;&amp;!window.skyLocalAssets)setTimeout(()=>boot(1),400);
+          if(!attempt&amp;&amp;!window.skyLocalAssets)setTimeout(()=>boot(1,engine),400);
           else fail('NET',new Error('Engine script unavailable'));
         };
         runtime.onload=()=>{
+          if(engine){
+            if(!window.SkyEngine)fail('JS',startupError);
+            else boot(0,false);
+            return;
+          }
           window.removeEventListener('error',onError);
           if(!window.skyBoot)fail('JS',startupError);
           else window.skyBoot.catch(error=>fail('ENGINE',error));
@@ -186,7 +192,7 @@ iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transfo
     &lt;/script>
   &lt;/body>
 &lt;/html>
-" data-path="flight.html?v=f91f65a71460" data-engine="play.js?v=5c108c147cd8"></iframe>
+" data-path="flight.html?v=b1352b230a46" data-engine="play.js?v=5b9fb64b1fab"></iframe>
 <script>
 const stage=document.querySelector('iframe');
 function fit(){
@@ -214,7 +220,11 @@ fit();
 if(stage.dataset.path){
   const apple=/iP(hone|ad|od)/.test(navigator.userAgent)||
     (navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
-  if(apple||!('srcdoc' in stage)){
+  // A srcdoc iframe may bypass the controlling worker on Android.
+  // Once cached, navigate to the cached document so subrequests stay in scope.
+  let cached=false;
+  try{cached=!!navigator.serviceWorker?.controller;}catch{}
+  if(cached||apple||!('srcdoc' in stage)){
     // Use a real, same-origin base URL in WKWebView. Start the engine
     // request in parallel so loading the document adds no script waterfall.
     const link=document.createElement('link');
